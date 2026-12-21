@@ -602,9 +602,6 @@ Z3には反例を探す範囲を2樽、3樽、5樽と広げながら、同じ失
 
 [Colabで実行する](https://colab.research.google.com/github/sunyeul/zenn-content/blob/main/notebooks/puerto_rico_cegis_ja.ipynb) / [GitHubでノートブックを読む](https://github.com/sunyeul/zenn-content/blob/main/notebooks/puerto_rico_cegis_ja.ipynb)
 
-- ノートブックの1〜4節では、記事と同じ9問を使い、候補の変化とZ3の判定を再現します。本文ではトウモロコシを左に固定しましたが、ノートブックの `preference` は正解の品物を先に並べます。
-- ノートブックの5節では、最初の1問から反例を探し直します。Z3が返す反例によって、途中の式や問題数、最後の式は変わり得ます。
-
 **参考資料**
 
 - [Rio Grande Games, Puerto Rico ルールブック（英語版、6ページ）](https://www.riograndegames.com/wp-content/uploads/2013/02/Puerto-Rico-Rules.pdf#page=6)
