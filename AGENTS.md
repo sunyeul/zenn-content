@@ -12,7 +12,7 @@ Zennの記事と、記事で使うノートブック・画像を管理するリ�
 
 原本は`.agents/skills/`にあります。`.claude/skills/`は原本へのシンボリックリンクなので、編集は原本に対して行います。スキルを追加するときは、リンクも追加します。
 
-- [zenn-blog-writing](.agents/skills/zenn-blog-writing/SKILL.md): Zennの記事の構成、執筆、推敲、公開前の点検
-- [cognitive-rhythm-writing](.agents/skills/cognitive-rhythm-writing/SKILL.md): 説明文の流れと読みやすさの改善。記事本文では`zenn-blog-writing`から使う
+- [zenn-blog-writing](.agents/skills/zenn-blog-writing/SKILL.md): Zennの記事の作成・編集と、公開前の点検
+- [cognitive-rhythm-writing](.agents/skills/cognitive-rhythm-writing/SKILL.md): 説明文の流れの改善。本人が頼んだときだけ使う
 
 スキルを自動で読み込まないツールでは、該当する`SKILL.md`を開いて従ってください。スキルと運用ルールが食い違うときは、運用ルールを優先します。
