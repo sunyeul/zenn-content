@@ -32,6 +32,7 @@ Center the reader’s task: what they want to do, what the technology now makes 
    - Show a concrete before/after early when the value is not obvious: what was hard to inspect, operate, explain, or trust before, and what became easier after.
    - Keep implementation/design lightweight until the reader understands why the change matters.
    - For tutorials and API walkthroughs, give the reader a brief reason to try the example, then move into the runnable sequence. Avoid forcing an invented pain story or an original-research structure onto usage guidance.
+   - For concept explainers, carry one concrete example through the mechanism, its limits, and its uses; neither a pain story nor an original result is needed.
 4. Draft in Japanese for Zenn.
    - Use `##` as the first visible heading level after front matter.
    - Avoid overly flat outlines. Use `##` for major story beats, `###` for sub-questions or phases inside that beat, and `####` for compact examples, caveats, or before/after details.
@@ -41,6 +42,7 @@ Center the reader’s task: what they want to do, what the technology now makes 
    - Keep translation history, local paths, and saved-output provenance out of reader-facing prose unless needed for understanding or reproduction. Report execution status accurately to the user without turning that work report into article boilerplate.
    - For this project, default editable table displays to two decimal places and counts to integers. Retain more precision where rounding hides a small value, changes a decision, or obscures a meaningful difference; preserve source calculations and protected outputs.
 5. Add Zenn front matter when creating an article file.
+   - In this project, read [docs/zenn-operations.md](../../../docs/zenn-operations.md) before creating, publishing, renaming, or deleting an article or its images. It defines slug, title, topic, and image rules and the PR workflow, and takes precedence over this skill.
    - Include `title`, `emoji`, `type: "tech"` or `"idea"`, `topics`, and `published: false` for new drafts; preserve existing publication settings unless asked to change them.
    - Match the title and topics to the final reader promise and actual scope. For hands-on and experiment posts, prefer the technology plus a concrete question or action over a generic topic label. When consulting trending articles, borrow structural ideas rather than unsupported surprises or claims. Keep topics short and lowercase where natural.
 6. Add links and references.
@@ -48,8 +50,8 @@ Center the reader’s task: what they want to do, what the technology now makes 
    - Prefer commit-pinned links for reproducibility; honor explicit requests for `main` links, including pre-merge drafts, without claiming that the destination is already available.
    - For runnable tutorials, put a notebook or equivalent execution link near the first useful entry point. For this project, prefer a direct Colab link or badge over notebook paths and upload instructions; present a featured previous Zenn article as a standalone URL for a link card. Keep inline citations for supporting references. Derive repository paths from the actual project and verify them.
    - Include primary paper/source links in `参考`.
-7. Decide figures sparingly.
-   - Prefer 1 concept figure near the motivation/design section and 1 result figure near results.
+7. Choose figures by the job they do.
+   - Give every figure a distinct job, such as showing a mechanism, a comparison, or a result the prose cannot convey as quickly. Let the article’s role set the number.
    - Avoid adding every report chart if a table and one summary figure already communicate the message.
 8. Polish for publication and sharing.
    - Revisit title, introduction, and conclusion together: they should promise and answer the same question. Remove duplicated agendas and benefit summaries; keep final results within the comparisons actually performed.
@@ -77,127 +79,16 @@ Useful reminders:
 
 ## Article Design Patterns
 
-### Default: Issue-Driven Technical Post
+Before outlining a new article or restructuring a draft, read the matching pattern in [references/article-patterns.md](references/article-patterns.md). Treat its headings as starting points, not required titles.
 
-Use this for most build/tooling/adoption posts, especially when the article could otherwise become "I added X." The main value is solving an operational, explanation, observability, reliability, or decision-making problem.
-
-```markdown
-## はじめに
-## 困っていたこと
-### 具体例: 導入前は何がつらかったか
-### 欲しかったもの
-## 導入後に何が変わったか
-### Before
-### After
-### 変わらなかったもの
-## 実装は最小限にした
-### 設計方針
-### 実装した範囲
-### あえてやらなかったこと
-## 検証したこと
-### 確認できたこと
-### まだ言えないこと
-## 分かったこと
-## 注意点
-## まとめ
-```
-
-Make the central issue explicit before naming the tool. Prefer framing like "the evidence exists, but the decision flow is hard to reconstruct" over "added a tool." Include a small before/after table when it clarifies the benefit. Use implementation details to explain tradeoffs, not as the main story.
-
-### Issue-Driven AI Agent / Experiment Post
-
-Use this when writing about AI-agent workflows, skill improvement, evaluations, traces, or harnesses. Show role boundaries and evidence early so the reader can tell what was actually verified.
-
-```markdown
-## はじめに
-## 何を「改善した気がする」で済ませたくなかったのか
-## 導入前の状態
-### 見えなかったもの
-### 判断しづらかったもの
-## 今回欲しかった観測・証拠
-### artifact で残したいもの
-### trace で見たいもの
-## やったこと
-### 変更した範囲
-### 変更しなかった範囲
-## 導入後に確認できたこと
-### artifact で確認したこと
-### trace で確認したこと
-## まだ言えないこと
-## まとめ
-```
-
-Separate evidence from interpretation. For example, artifacts may prove what remained, while traces may show how a decision flow progressed. Do not let the tool imply stronger claims than the artifacts support.
-
-### Paper-Inspired Project
-
-Use this when the post starts from a paper but the main value is the user's experiment.
-
-```markdown
-## はじめに
-## 論文のざっくりした話
-### この記事で拾う範囲
-### 深追いしない範囲
-## そこに自分の小さな疑問があった
-## 作ったもの
-### 最小構成
-### 設計上の割り切り
-## 実験設計
-### 比較条件
-### 評価方法
-## 結果
-### 観測できたこと
-### 期待と違ったこと
-## 何が効いたのか
-## 限界
-## まとめ
-## 参考
-```
-
-Keep the paper summary lightweight. Use the user's work as the spine of the article.
-
-### Usage-Oriented Tooling Post
-
-Use this when the reader mainly needs usage, structure, or operational guidance. For a beginner hands-on, briefly establish the benefit, then organize around runnable examples and their results; omit design or operations sections that do not serve that goal.
-
-```markdown
-## はじめに
-## 何に困っていたか
-## 設計方針
-### 優先したこと
-### 捨てたこと
-## 実装したもの
-### 主要コンポーネント
-### 最小の使い方
-## 実際の使い方
-### 基本フロー
-### 失敗時の見方
-## 運用して分かったこと
-## まとめ
-```
-
-### Experiment Post
-
-```markdown
-## はじめに
-## 仮説
-## 実験環境
-### 対象
-### 条件
-## 比較条件
-### Before
-### After
-## 結果
-### 観測結果
-### 代表例
-## 解釈
-### 何が言えるか
-### まだ言えないこと
-## 限界
-## 次にやりたいこと
-```
-
-If a flat `##` outline contains adjacent sections that are really stages of one larger flow, group that flow under one `##` and demote the stages to `###`. Use `####` for small repeated details such as one before/after example, one trace attribute group, one caveat, or one command output summary. Keep optional omake, beyond-MVP, or exploratory sections near the conclusion when they would otherwise interrupt the main argument.
+| Article role | Pattern |
+|---|---|
+| Build, tooling, or adoption story | Default: Issue-Driven Technical Post |
+| AI-agent workflow, evaluation, or trace | Issue-Driven AI Agent / Experiment Post |
+| Own experiment that starts from a paper | Paper-Inspired Project |
+| Tutorial, usage, or operations guide | Usage-Oriented Tooling Post |
+| Question, comparison, and result | Experiment Post |
+| How a method works and where it is used | Concept Explainer |
 
 ## Experiment Article Checklist
 
@@ -206,25 +97,6 @@ For experiment, paper-implementation, or tool-validation posts, make the body un
 Keep infrastructure, experiment discipline, and individual experiment results in separate sections. When improvement is the point, show what changed in prose, a small table, or a short before/after excerpt before linking to the full artifact.
 
 When an article already has several tables, prefer bullets for light appendix-like notes unless a table adds real comparison value.
-
-## Issue-Driven Storytelling Checklist
-
-Before finalizing most outlines or drafts, check that the article answers:
-
-- Why would the reader care before they know the implementation?
-- What was painful, invisible, slow, risky, or hard to explain before?
-- What changed after the intervention, in one concrete before/after example?
-- What can the chosen tool reveal that was previously only reconstructed manually?
-- Is the implementation section serving the issue, rather than becoming the protagonist?
-- Are limits and non-goals clear enough to avoid overclaiming?
-
-## Common Failure Modes
-
-- Technology-first opening: "I added X" before explaining why X mattered.
-- Implementation as protagonist: architecture, dependencies, and code structure crowd out the problem.
-- No before/after: the reader cannot tell what became easier, safer, faster, or more observable.
-- Tool overclaiming: the article implies the tool proves more than the verified evidence supports.
-- Hidden reader value: useful details exist, but the intro does not say why anyone should care.
 
 ## Terminology and Link Discipline
 
@@ -248,7 +120,7 @@ For result figures, summarize the key signal instead of repeating the full resul
 
 Avoid:
 
-- More than 2-3 figures in a medium-length Zenn article.
+- Figures that could be removed without the reader losing a step, comparison, or result.
 - Duplicating a table with several near-identical charts.
 - Dense labels that will be unreadable on mobile.
 
@@ -267,19 +139,21 @@ For experiments with AI agents, explicitly describe context boundaries, allowed 
 
 ## Sharing Copy
 
-For Slack or casual internal sharing, avoid a hard-sell tone. Use:
+For Slack or casual internal sharing, avoid a hard-sell tone. Adapt this shape to the article and occasion instead of reusing its wording:
 
 ```markdown
-久々にブログを書きました〜
+[書いたこと、またはきっかけを1文で]
 
-[paper/tool/project] を読んで気になった、
+[paper/tool/project] を[読んで/使って]気になった、
 「[small question]」
-という問いを、[small experiment/tool] を作って試してみました。
+という問いを、[small experiment/tool] で試してみました。
 
-[practical design points] みたいな話も書いています。
-こういう設計が参考になりますよ〜くらいの内容です。
+[practical points] みたいな話も書いています。
 
 ▼記事はこちら
+[URL]
 ```
+
+Open with something true of this post. Do not claim a long gap since the last article, or a motive or reaction, unless the user said so or the record supports it.
 
 Keep sharing copy shorter than the article intro and more casual than the article body.

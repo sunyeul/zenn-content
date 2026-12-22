@@ -13,6 +13,7 @@ Use this checklist before handing off or publishing a Zenn draft.
 ## Zenn Fit
 
 - Front matter exists for article files: `title`, `emoji`, `type`, `topics`, `published`.
+- In this project, the slug, title, topics, and image files meet [docs/zenn-operations.md](../../../../docs/zenn-operations.md).
 - Visible headings start at `##`.
 - Code blocks have language names and filenames when useful, without altering protected blocks for presentation.
 - Lists, tables, messages, and details serve distinct reading needs; required steps remain visible.
