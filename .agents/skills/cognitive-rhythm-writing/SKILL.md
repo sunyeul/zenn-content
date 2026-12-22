@@ -1,6 +1,6 @@
 ---
 name: cognitive-rhythm-writing
-description: Use when drafting or revising explanatory, technical, or narrative nonfiction prose that feels dense, flat, list-like, assertion-heavy, or difficult to keep reading despite having the necessary information.
+description: Use only when the user explicitly asks to improve the reading rhythm or flow of explanatory prose, or names this skill. Do not apply it automatically when drafting or editing an article.
 ---
 
 # Cognitive Rhythm Writing
@@ -55,7 +55,7 @@ Keep lists when comparison, completeness, or scanning benefits from them. Let th
 
 ### Remove self-narration, preserve judgment
 
-Cut transitions that merely report progress when the headings already signal it. Preserve substantive boundaries: a new dataset, target, baseline, or evaluation scope must be recognizable. Do not make separate demonstrations read as one continuous validation, or treat differences across datasets as a controlled comparison. A useful bridge explains what changes and why it matters. When a comparison changes its unit or number of alternatives, name the distinction before presenting it: for example, two prediction models can produce three estimation methods when one model uses two interval constructions. Introduce a later comparison through the unresolved question it answers, rather than merely announcing an appendix.
+Cut transitions that merely report progress when the headings already signal it. Preserve substantive boundaries: a new dataset, target, baseline, or evaluation scope must be recognizable. Do not make separate demonstrations read as one continuous validation, or treat differences across datasets as a controlled comparison. A useful bridge explains what changes and why it matters. When a comparison changes its unit or number of alternatives, name the distinction before presenting it. Introduce a later comparison through the unresolved question it answers, rather than merely announcing an appendix.
 
 ### Return to the concrete at the end
 
