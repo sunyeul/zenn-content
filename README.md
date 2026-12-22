@@ -20,6 +20,7 @@
 | `articles/` | 記事の原稿（ファイル名がZennのslug） |
 | `books/` | 本の原稿（現在は未作成） |
 | `images/` | 記事で使う画像（記事ごとのサブディレクトリ） |
+| `scripts/` | 記事の検証と、上の記事一覧の更新に使うスクリプト |
 | `notebooks/` | 記事に対応するJupyterノートブック |
 | `docs/` | 運用ルールと、記事に関連する資料（Meet FlowのPRD） |
 | `.agents/skills/` | 記事執筆に使うAIエージェント向けスキル |
@@ -35,14 +36,16 @@ npm ci
 
 ## 使い方
 
-| やりたいこと | Task | Zenn CLIを直接使う場合 |
+| やりたいこと | Task | Taskを使わない場合 |
 | --- | --- | --- |
 | プレビュー | `task preview` | `npx zenn preview` |
 | 記事の追加 | `task new:article SLUG=my-article-slug` | `npx zenn new:article --slug my-article-slug` |
+| 記事の検証 | `task check` | `npm run check` |
+| 上の記事一覧の更新 | `task readme` | `npm run readme` |
 | 本の追加 | `task new:book SLUG=my-book-slug` | `npx zenn new:book --slug my-book-slug` |
 | 記事の一覧 | `task list:articles` | `npx zenn list:articles` |
 
-プレビューのポートを変えるときは`task preview PORT=3000`のように指定します。すべてのタスクは`task --list`で確認できます。
+プレビューのポートを変えるときは`task preview PORT=3000`のように指定します。すべてのタスクは`task --list`で確認できます。`task check`と同じ検証は、PRを作ると自動でも実行されます。
 
 新しい記事は`published: false`で書き始め、公開するときに`published: true`へ変更します。
 

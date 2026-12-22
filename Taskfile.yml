@@ -17,14 +17,24 @@ tasks:
       - npx zenn preview {{if .PORT}}--port {{.PORT}}{{end}} {{if .HOST}}--host {{.HOST}}{{end}} {{if eq .OPEN "true"}}--open{{end}} {{if eq .NO_WATCH "true"}}--no-watch{{end}} {{.CLI_ARGS}}
 
   new:article:
-    desc: "新しい記事を追加 (例: task new:article SLUG=timesfm-3-handson)"
+    desc: "新しい記事を追加 (例: task new:article SLUG=timesfm-3-handson TITLE='記事のタイトル')"
     cmds:
-      - npx zenn new:article {{if .SLUG}}--slug {{.SLUG}}{{end}} {{if .TITLE}}--title {{.TITLE}}{{end}} {{if .TYPE}}--type {{.TYPE}}{{end}} {{if .EMOJI}}--emoji {{.EMOJI}}{{end}} {{if .PUBLISHED}}--published {{.PUBLISHED}}{{end}} {{if .PUBLICATION_NAME}}--publication-name {{.PUBLICATION_NAME}}{{end}} {{.CLI_ARGS}}
+      - npx zenn new:article {{if .SLUG}}--slug {{.SLUG}}{{end}} {{if .TITLE}}--title {{shellQuote .TITLE}}{{end}} {{if .TYPE}}--type {{.TYPE}}{{end}} {{if .EMOJI}}--emoji {{shellQuote .EMOJI}}{{end}} {{if .PUBLISHED}}--published {{.PUBLISHED}}{{end}} {{if .PUBLICATION_NAME}}--publication-name {{.PUBLICATION_NAME}}{{end}} {{.CLI_ARGS}}
 
   new:book:
     desc: "新しい本を追加 (例: task new:book SLUG=my-book-slug)"
     cmds:
-      - npx zenn new:book {{if .SLUG}}--slug {{.SLUG}}{{end}} {{if .TITLE}}--title {{.TITLE}}{{end}} {{if .PUBLISHED}}--published {{.PUBLISHED}}{{end}} {{if .SUMMARY}}--summary {{.SUMMARY}}{{end}} {{if .PRICE}}--price {{.PRICE}}{{end}} {{.CLI_ARGS}}
+      - npx zenn new:book {{if .SLUG}}--slug {{.SLUG}}{{end}} {{if .TITLE}}--title {{shellQuote .TITLE}}{{end}} {{if .PUBLISHED}}--published {{.PUBLISHED}}{{end}} {{if .SUMMARY}}--summary {{shellQuote .SUMMARY}}{{end}} {{if .PRICE}}--price {{.PRICE}}{{end}} {{.CLI_ARGS}}
+
+  check:
+    desc: 記事のfront matter・画像・Colabリンクと、READMEの記事一覧を検証
+    cmds:
+      - npm run --silent check
+
+  readme:
+    desc: READMEの記事一覧を原稿から更新
+    cmds:
+      - npm run --silent readme
 
   list:articles:
     desc: 記事の一覧を表示

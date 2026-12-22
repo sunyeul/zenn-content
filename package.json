@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check": "node scripts/articles.mjs check",
+    "readme": "node scripts/articles.mjs readme"
   },
   "repository": {
     "type": "git",
