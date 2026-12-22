@@ -21,7 +21,7 @@
 | `books/` | 本の原稿（現在は未作成） |
 | `images/` | 記事で使う画像（記事ごとのサブディレクトリ） |
 | `notebooks/` | 記事に対応するJupyterノートブック |
-| `docs/` | 記事に関連する資料（Meet FlowのPRD） |
+| `docs/` | 運用ルールと、記事に関連する資料（Meet FlowのPRD） |
 | `.agents/skills/` | 記事執筆に使うAIエージェント向けスキル |
 | `Taskfile.yml` | Zenn CLIをまとめたタスク定義 |
 
@@ -45,6 +45,8 @@ npm ci
 プレビューのポートを変えるときは`task preview PORT=3000`のように指定します。すべてのタスクは`task --list`で確認できます。
 
 新しい記事は`published: false`で書き始め、公開するときに`published: true`へ変更します。
+
+ブランチ、公開、修正、削除の手順は[Zenn運用ルール](docs/zenn-operations.md)にまとめています。
 
 ## 参考
 

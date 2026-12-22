@@ -1,0 +1,116 @@
+# Zenn運用ルール
+
+このリポジトリで記事を書き、Zennに公開し、直すときのルールです。コマンドの一覧は[README](../README.md#使い方)、文章と構成の点検は[公開前チェックリスト](../.agents/skills/zenn-blog-writing/references/zenn-publication-checklist.md)にあります。
+
+各ルールの根拠は次の印で区別します。
+
+- **公式**: Zennの公式ページに書かれている仕様
+- **実測**: このリポジトリのzenn-cli 0.5.20で動かして確かめた挙動
+- **方針**: 仕様ではなく、このリポジトリでの決めごと
+
+## 要点
+
+1. `main`への反映が公開操作になる。`published: true`の記事を`main`に入れるのは、公開してよいと決めたときだけ。
+2. `main`へ直接コミットやpushはしない。誤字の修正も含め、すべての変更をPRで残す（方針）。
+3. 作成と更新はすべてこのリポジトリで行い、ZennのWebエディタでは編集しない。
+4. slugと`published_at`は後から変えられない。公開前に確定させる。
+5. デプロイ前の検証は`task preview`の画面で行う。`list:articles`が通っても検証したことにはならない。
+6. `main`に入れたら、デプロイ履歴と公開URLの両方を確認する。
+
+## GitHubとZennの対応
+
+以下は、Zennに登録したデプロイ対象ブランチが`main`であることを前提にしています。設定は[デプロイ設定](https://zenn.dev/dashboard/deploys?tab=repo_settings)で確認できます。
+
+| GitHubでの操作 | Zennで起きること | 根拠 |
+| --- | --- | --- |
+| 作業ブランチへpush（PRなし） | 何も起きない | [公式][connect] |
+| `main`へのpush、PRのマージ | 変更した記事が同期される。`published: true`なら公開、`false`なら下書き | [公式][connect] |
+| コミットメッセージに`[ci skip]`か`[skip ci]` | デプロイされない | [公式][cli] |
+| 記事ファイルの削除 | Zennの記事は消えない | [公式][cli] |
+| `images/`の画像の削除 | Zenn側の画像も消える | [公式][images] |
+
+## 新しい記事を公開する
+
+1. 最新の`main`から`article/<slug>`ブランチを切る（方針）。
+2. `task new:article SLUG=<slug>`で作る。`published: false`で始まる（実測）。
+3. 原稿、画像、ノートブック、READMEの記事一覧への1行を同じPRに入れる（方針）。Colabリンクは`main`のノートブックを指すため、記事だけ先に公開するとリンク切れになる。
+4. `task preview`で記事を開き、エラー表示がないことを確かめる。
+5. 公開を決めたら`published: true`に変え、PRをマージする。
+6. [デプロイ履歴](https://zenn.dev/dashboard/deploys)と公開URLを開き、本文、画像、Colabリンクを確かめる（方針）。
+
+公開は1日1本までにします（方針）。投稿数には上限があり、値は利用者ごとに異なります（[公式][ai]）。
+
+### 公開日時を予約する場合
+
+`published: true`と未来の`published_at: YYYY-MM-DD hh:mm`（日本時間）を指定して`main`に入れます。日時は一度しか指定できず、設定後は変更できません（[公式][cli]）。予約の必要がない記事には`published_at`を書きません（方針）。
+
+## ファイルの決まり
+
+| 対象 | ルール | 根拠 |
+| --- | --- | --- |
+| slug（ファイル名） | `a-z0-9`、`-`、`_`で12〜50字。Zenn全体で重複不可。変えると別記事になる | [公式][slug] |
+| `title` | 70字以内 | 実測 |
+| `type` | `tech`か`idea` | [公式][cli] |
+| `topics` | 1〜5個、各18字以内。記号とスペースは使わない | 実測 |
+| `published` | `true`か`false`。引用符で囲まない | 実測 |
+| 画像の形式 | `.png` `.jpg` `.jpeg` `.gif` `.webp`、1ファイル3MB以内 | [公式][images] |
+| 画像の参照 | `/images/`から始まる絶対パス | [公式][images] |
+| 画像の置き場所 | 新しい記事は`images/<slug>/`。既存の記事のディレクトリ名は変えない | 方針 |
+
+`list:articles`は、`type`や`topics`が不正な記事があっても一覧を出し、終了コードも0でした。`new:article`は不正なslugでエラーを表示しますが、これも終了コードは0です（実測）。自動化するときは、終了コードだけで合否を判断しないでください。
+
+## 公開済みの記事を直す
+
+- ファイル名は変えず、本文を直してPRをマージする。同じslugの記事が上書きされる（[公式][export]）。
+- 誤字やリンクだけの修正でもPRを作り、プレビューで確認してからマージする（方針）。
+- タイトルを変えたら、READMEの記事一覧も直す（方針）。
+- 画像を消したり名前を変えたりする前に、参照している記事がないか検索する（方針）。
+
+## 記事を削除する
+
+1. リポジトリから記事ファイルとREADMEの行を消し、PRをマージする。
+2. Zennのダッシュボードの投稿管理から記事を削除する。
+
+両方が必要です。ファイルが残っていると、ダッシュボードで消しても次のデプロイで復活します（[公式][connect]）。ほかの記事が使っていない画像は、最後に削除します。
+
+## 公開されないとき
+
+デプロイ履歴を開き、表示に応じて対応します。
+
+| 状態 | 対応 | 根拠 |
+| --- | --- | --- |
+| 自動投稿の疑いで保留 | 履歴の「確認して公開する」から、本人が確認を済ませる | [公式][detect] |
+| 投稿数の上限に達した | 時間を置き、記事ファイルに変更を加えたPRをマージする。連続で試さない | [利用者の報告][retry] |
+| front matterや画像のエラー | プレビューで直し、PRをマージする | 方針 |
+| 履歴に何もない | 連携中のリポジトリと、GitHub App側で許可したリポジトリが一致しているか確認する | [公式][connect] |
+
+## AIエージェントに任せる範囲
+
+Zennは執筆でのAI利用を禁止していませんが、公開前の正確性の検証と、著者自身の経験や洞察を込めることを求めています。生成AIによる量産は控えるよう求め、違反と判断した場合はアカウント停止もあり得るとしています（[公式][ai]）。そこで、次のように分担します（方針）。
+
+- **エージェントに任せる:** 調査、下書き、画像とノートブックの整備、プレビュー確認、PRの作成
+- **本人が決める:** 内容の最終確認、`published: true`への変更とマージ、記事の削除
+
+本人が明示して依頼した公開操作は、エージェントが代行してかまいません。ただし、自動投稿の確認には必ず本人が応答します。
+
+## 任意: PRで下書きデプロイ
+
+[デプロイ設定](https://zenn.dev/dashboard/deploys?tab=repo_settings)で有効にすると、`main`へのPRを作成または更新したときに、記事がZennへ下書きとして送られます。スマートフォンなど実際のZennの画面で確認したいときに使えます。公開済みと予約中の記事は更新されません。PRを閉じても下書きと画像は残るため、不要なら手で削除します（[公式][draft]）。
+
+## 確認範囲
+
+2026-12-22に、zenn.devの公式ページは公開中の本文で、info.zenn.devのお知らせは2026年12月に取得された版で確認しました。次の点は未確認です。
+
+- Zenn側の現在の設定（デプロイ対象ブランチ、PRで下書きデプロイの有効・無効）
+- [投稿数の上限に関する公式FAQ](https://zenn.dev/faq/rate-limit)の本文
+- 公開済みの記事を`published: false`に戻したときの挙動
+
+[connect]: https://zenn.dev/zenn/articles/connect-to-github
+[cli]: https://zenn.dev/zenn/articles/zenn-cli-guide
+[images]: https://zenn.dev/zenn/articles/deploy-github-images
+[slug]: https://zenn.dev/zenn/articles/what-is-slug
+[export]: https://zenn.dev/zenn/articles/setup-zenn-github-with-export
+[draft]: https://info.zenn.dev/2026-08-26-personal-pr-draft-deploy
+[detect]: https://info.zenn.dev/2026-12-09-auto-post-detection
+[ai]: https://info.zenn.dev/2026-03-10-ai-contents-guideline
+[retry]: https://zenn.dev/yorusuzu/articles/zenn-github-deploy-rate-limit
