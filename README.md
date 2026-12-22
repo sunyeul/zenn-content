@@ -23,7 +23,9 @@
 | `scripts/` | 記事の検証と、上の記事一覧の更新に使うスクリプト |
 | `notebooks/` | 記事に対応するJupyterノートブック |
 | `docs/` | 運用ルールと、記事に関連する資料（Meet FlowのPRD） |
-| `.agents/skills/` | 記事執筆に使うAIエージェント向けスキル |
+| `AGENTS.md` | AIエージェント共通の指示（`CLAUDE.md`はこれを読み込むだけ） |
+| `.agents/skills/` | 記事執筆に使うAIエージェント向けスキルの原本 |
+| `.claude/skills/` | Claude Code用。原本へのシンボリックリンク |
 | `Taskfile.yml` | Zenn CLIをまとめたタスク定義 |
 
 ## セットアップ
