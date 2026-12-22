@@ -2,6 +2,8 @@
 
 Zennの記事と、記事で使うノートブック・画像を管理するリポジトリです。構成とコマンドは[README.md](README.md)にあります。
 
+最初に`npm ci`を実行します。`task`がない環境では、`npm run check`、`npm run readme`、`npx zenn`を使ってください。
+
 ## 必ず守ること
 
 - `main`へ直接コミットやpushをしない。誤字の修正も含め、すべての変更をPRで出す。
