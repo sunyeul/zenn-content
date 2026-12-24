@@ -22,7 +22,8 @@ published: false
 #[total]
 pub fn median3(a: u32, b: u32, c: u32) -> u32
     ensures optimal {
-        (t : ℕ) → specs.absolute_loss a b c result ≤ specs.absolute_loss a b c t
+        (t : ℕ) → specs.absolute_loss a b c result
+                ≤ specs.absolute_loss a b c t
     }
 {
     if a <= b {
@@ -255,7 +256,8 @@ pub fn argmin2(left: u64, right: u64) -> u8
 ```diff
 -    ensures choice { specs.Choice left right result }
 +    ensures choice {
-+        (result ≤ 1) × (result ≡ 0 → left ≤ right) × (result ≡ 1 → right ≤ left)
++        (result ≤ 1) × (result ≡ 0 → left ≤ right)
++                     × (result ≡ 1 → right ≤ left)
 +    }
 ```
 
