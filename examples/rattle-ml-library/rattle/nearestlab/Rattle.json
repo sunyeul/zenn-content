@@ -1,0 +1,12 @@
+{
+  "name": "nearestlab",
+  "version": "0.1.0",
+  "crates": {
+    "nearestlab": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

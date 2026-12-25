@@ -1,0 +1,19 @@
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌+◌, ◌-◌, ◌*◌
+from native.List use get_or, length
+from std.List use List
+from std.Path use ◌≡◌
+
+abbrev pub First : List ℕ → ℕ → ℕ → Type 0
+First ds n best =
+    (best < n)
+    × ((j : ℕ) → j < n → get_or ds best 0 ≤ get_or ds j 0)
+    × ((j : ℕ) → j < best → get_or ds best 0 < get_or ds j 0)
+
+abbrev pub dist : ℕ → ℕ → ℕ
+dist x y = (x - y) + (y - x)
+
+abbrev pub Choice : ℕ → ℕ → ℕ → Type 0
+Choice a b i = (i ≤ 1) × (i ≡ 0 → a ≤ b) × (i ≡ 1 → b < a)
+
+abbrev pub Nearest : ℕ → ℕ → ℕ → ℕ → Type 0
+Nearest x a b i = Choice (dist x a) (dist x b) i

@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.nearestlab.crate.needs use nearest-loop-index-preserved-goal
+from native.List use get_elem?-eq-get_or
+
+-- The new best is no worse than any earlier entry. A strict
+-- improvement is needed to replace the first occurrence.
+pub nearest-loop-index-preserved {𝓁} : nearest-loop-index-preserved-goal {𝓁}
+nearest-loop-index-preserved it =
+    let here = get_elem?-eq-get_or it.args.ds.now 0 {n = it.loop-index.index} in
+    let prev = get_elem?-eq-get_or it.args.ds.now 0 {n = it.loop-index.best} in
+    let old = it.loop-index.invariant.1 in
+    (grind, (grind,
+     (λ j hj. grind (here, prev, old.1 j)),
+      λ j hj. grind (here, prev, old.1 j, old.2 j)))
