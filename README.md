@@ -40,9 +40,9 @@
 | `images/` | 記事で使う画像（記事ごとのサブディレクトリ） |
 | `scripts/` | 記事の検証、記事一覧の更新、スクラップの原稿作成に使うスクリプト |
 | `notebooks/` | 記事に対応するJupyterノートブック |
-| `docs/` | 運用ルールと、記事に関連する資料（Meet FlowのPRD） |
+| `docs/` | 運用ルール、[執筆方針](docs/author-profile.md)、記事の関連資料 |
 | `AGENTS.md` | AIエージェント共通の指示（`CLAUDE.md`はこれを読み込むだけ） |
-| `.agents/skills/` | 記事執筆に使うAIエージェント向けスキルの原本 |
+| `.agents/skills/` | [調査・執筆・レビュー・推敲](AGENTS.md#スキル)の原本 |
 | `.claude/skills/` | Claude Code用。原本へのシンボリックリンク |
 | `Taskfile.yml` | Zenn CLIをまとめたタスク定義 |
 

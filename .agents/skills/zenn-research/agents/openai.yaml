@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zenn Research"
+  short_description: "Plan a follow-up or draft a research scrap"
+  default_prompt: "Use $zenn-research to identify an open question and a small test for this follow-up."

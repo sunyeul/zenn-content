@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zenn Review"
+  short_description: "Review research claims, evidence and prose"
+  default_prompt: "Use $zenn-review to critique this draft without editing it."

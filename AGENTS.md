@@ -18,9 +18,13 @@ Zennの記事・スクラップと、記事で使うノートブック・画像�
 
 ## スキル
 
-原本は`.agents/skills/`にあります。`.claude/skills/`は原本へのシンボリックリンクなので、編集は原本に対して行います。スキルを追加するときは、リンクも追加します。
+問いと進める範囲は本人が決める。依頼に答えたら、別の論点や次の提案を足さずに終える。結論を左右する誤りや不足は伝える。
 
-- [zenn-blog-writing](.agents/skills/zenn-blog-writing/SKILL.md): Zennの記事の作成・編集と、公開前の点検
-- [cognitive-rhythm-writing](.agents/skills/cognitive-rhythm-writing/SKILL.md): 説明文の流れの改善。本人が頼んだときだけ使う
+依頼に合う指示書だけを読む。運用ルールを優先する。原本は `.agents/skills/` に置き、追加・改名・削除時は `.claude/skills/` のシンボリックリンクもそろえる。
 
-スキルを自動で読み込まないツールでは、該当する`SKILL.md`を開いて従ってください。スキルと運用ルールが食い違うときは、運用ルールを優先します。
+- [zenn-research](.agents/skills/zenn-research/SKILL.md) — 企画、調査、定式化、実験、スクラップ原稿
+- [zenn-blog-writing](.agents/skills/zenn-blog-writing/SKILL.md) — 記事の執筆と修正
+- [zenn-review](.agents/skills/zenn-review/SKILL.md) — 問い、根拠、読者の観点からの批評
+- [cognitive-rhythm-writing](.agents/skills/cognitive-rhythm-writing/SKILL.md) — 本人が明示的に頼んだ場合のみ、文章の流れを改善
+
+独立レビューを依頼されたら、標準のサブエージェントに対象資料と必要な観点を渡し、zenn-review に沿って指摘だけを受け取る。採否と修正は主担当が引き受ける。

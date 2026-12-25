@@ -1,4 +1,4 @@
 interface:
   display_name: "Zenn Blog Writing"
-  short_description: "Write and maintain Zenn articles"
-  default_prompt: "Use $zenn-blog-writing to edit this Zenn article and check it before publication."
+  short_description: "Draft and edit Japanese Zenn articles"
+  default_prompt: "Use $zenn-blog-writing to revise this article within the requested scope."

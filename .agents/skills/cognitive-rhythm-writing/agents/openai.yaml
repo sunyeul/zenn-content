@@ -1,4 +1,6 @@
+policy:
+  allow_implicit_invocation: false
 interface:
   display_name: "Cognitive Rhythm Writing"
-  short_description: "Vary readers’ cognitive motion across prose"
-  default_prompt: "Use $cognitive-rhythm-writing to revise this draft so its cognitive rhythm stays varied and purposeful."
+  short_description: "Improve the flow of a draft on request"
+  default_prompt: "Use $cognitive-rhythm-writing to revise this draft for clarity and flow."
