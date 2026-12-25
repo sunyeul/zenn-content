@@ -1,0 +1,38 @@
+name: Verify Zenn Scrap key
+on:
+  push:
+    branches: [feat/scrap-cli]
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'sunyeul/zenn-content' && github.actor == 'sunyeul'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm authentication without publishing
+        env:
+          ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import http.client, os, secrets
+          key = os.environ["ZENN_API_KEY"].strip()
+          if not key.startswith("zenn_api_") or not key.isascii() or not key.isprintable():
+              raise SystemExit("Check the repository secret format")
+
+          # No existing target and no fields to update. No content is sent or logged.
+          path = "/api/public-api/v0/scraps/" + secrets.token_hex(16)
+          def probe(headers):
+              client = http.client.HTTPSConnection("zenn.dev", timeout=15)
+              client.request("PATCH", path, b"{}", {"Content-Type": "application/json", **headers})
+              status = client.getresponse().status
+              client.close()
+              return status
+
+          control = probe({})
+          if control != 401:
+              raise SystemExit(f"Inconclusive unauthenticated check (HTTP {control})")
+          status = probe({"Authorization": "Bearer " + key})
+          if status not in (404, 422):
+              raise SystemExit(f"Check Zenn API permissions (HTTP {status})")
+          print(f"Unauthenticated HTTP {control}, authenticated HTTP {status}. No edits made.")
+          PY
