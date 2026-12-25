@@ -56,7 +56,7 @@ $ cargo-rattle prove --offline -j 3
 +    0
 ```
 
-同じコマンドを実行すると、二つのエラーが出ました。読みやすいようにログを改行しています。
+同じコマンドを実行すると、二つのエラーが出ました。ログから該当部分を抜粋し、読みやすいように改行しています。
 
 ```text
 error: `cap` has goals that its tactic doesn't prove
@@ -181,88 +181,66 @@ NearestCentroidでは `predict` による分類を、K-meansでは `fit` の途�
 
 > **補題C**　`assign` は、近いほうの中心の番号を返す。等距離なら0を返す。
 
-図4では、点を $x$、二つの中心を $\mu_0, \mu_1$、それぞれの中心までの距離を $d_0, d_1$、選ばれた番号を $r$ とします。
+図4は、同じ補題A・Bを使う二つの設計案を比べたものです。この記事のサンプルコードには、3章と4章のどちらも、補題を切り出した後の実装を載せています。
+
+点を $x$、二つの中心を $\mu_0, \mu_1$、それぞれの中心までの距離を $d_0, d_1$、選ばれた番号を $r$ とします。
 
 ```mermaid
-flowchart LR
-  accDescr: 左右ともgapとargmin2について補題AとBを証明済み。左では分類と再割り当てのそれぞれでAとBから近い中心を選ぶことを示す。右ではこの議論をassignの補題Cにまとめ、近い中心を選び等距離なら0を返すという結論を両方の証明で使う。
-  subgraph pre["変更前　各モデルでAとBを組み合わせる"]
+flowchart TB
+  accDescr: 上は分類と再割り当てでそれぞれ補題AとBから最近傍の選択を証明する設計案。下ではAとBから補題Cを一度だけ導く。二つの呼び出し元は、Cが保証する最近傍と同点時の規則を使う。
+  subgraph pre["変更前　A＋B から二度導く"]
     direction BT
-    X0["`**gap(u, v)**
-u ≥ v なら u − v
-それ以外は v − u`"] -->|Rattleで証明| A0["`**補題A　gap**
-差の絶対値
-∣u − v∣`"]
-    Y0["`**argmin2(a, b)**
-a ≤ b なら 0
-それ以外は 1`"] -->|Rattleで証明| B0["`**補題B　argmin2**
-小さい方の番号
-同点なら 0`"]
-    A0 -->|絶対差| C0["`**分類で A＋B**
-近い中心を選ぶ
-等距離なら 0`"]
-    B0 --> C0
-    A0 --> C1["`**再割り当てで A＋B**
-近い中心を選ぶ
-等距離なら 0`"]
-    B0 -->|同点なら 0| C1
-    C0 -->|新しい点に適用| F0["`**classify**
-新しい点を分類`"]
-    C1 -->|各点に適用| G0["`**lloyd**
-6点を再割り当て`"]
+    A0["`**A　gap**
+絶対差`"] -->|"dᵢ = ∣x − μᵢ∣"| F0["`**classify**
+A＋B で
+最近傍を導く`"]
+    B0["`**B　argmin2**
+小さい方
+同点は 0`"] --> F0
+    A0 --> G0["`**lloyd**
+A＋B で
+最近傍を導く`"]
+    B0 -->|"r = 0 ⇔ d₀ ≤ d₁"| G0
   end
-  subgraph post["変更後　AとBから補題Cを一度だけ導く"]
+  subgraph post["変更後　C を一度証明して共有"]
     direction BT
-    X["`**gap(u, v)**
-u ≥ v なら u − v
-それ以外は v − u`"] -->|Rattleで証明| A["`**補題A　gap**
-差の絶対値
-∣u − v∣`"]
-    Y["`**argmin2(a, b)**
-a ≤ b なら 0
-それ以外は 1`"] -->|Rattleで証明| B["`**補題B　argmin2**
-小さい方の番号
-同点なら 0`"]
-    A -->|"`**戻り値 dᵢ**
-dᵢ = ∣x − μᵢ∣`"| C["`**補題C　assign**
-近い中心を選ぶ
-等距離なら 0`"]
-    B -->|"`**戻り値 r ∈ {0, 1}**
-r = 0 ⇔ d₀ ≤ d₁`"| C
-    C -->|"`r は最近傍の番号
-同点なら r = 0`"| F["`**classify**
-新しい点を分類`"]
-    C -->|"`r は最近傍の番号
-同点なら r = 0`"| G["`**lloyd**
-6点を再割り当て`"]
+    A["`**A　gap**
+絶対差`"] -->|"dᵢ = ∣x − μᵢ∣"| C["`**C　assign**
+近い方の番号
+同点は 0`"]
+    B["`**B　argmin2**
+小さい方
+同点は 0`"] -->|"r = 0 ⇔ d₀ ≤ d₁"| C
+    C -->|"`近い方の番号
+同点は 0`"| F["`**classify**
+点を分類`"]
+    C -->|"`近い方の番号
+同点は 0`"| G["`**lloyd**
+再割り当て`"]
   end
   pre ~~~ post
   style pre fill:transparent,stroke:#859ab6
   style post fill:transparent,stroke:#859ab6
-  %% A・BからCを導き、Cを二つの証明で使う
-  linkStyle 10 stroke:#859ab6,stroke-width:2px
-  linkStyle 11 stroke:#bc6498,stroke-width:2px
-  linkStyle 12,13 stroke:#548ee1,stroke-width:2.5px
-  classDef calc fill:#25405d,stroke:#91adca,color:#fff
-  class X0,X,Y0,Y calc
-  style C stroke:#4786e3,stroke-width:3px
   classDef dist fill:#e9eff6,stroke:#859ab6,color:#1e3753
   classDef pick fill:#f9e2ef,stroke:#bc6498,color:#84285e
-  classDef near fill:#dfedff,stroke:#5d8bd5,color:#134681
+  classDef near fill:#dfedff,stroke:#4786e3,stroke-width:3px,color:#134681
   classDef cls fill:#fff0c8,stroke:#cb902f,color:#764009
   classDef km fill:#eee9ff,stroke:#9574db,color:#503091
   class A0,A dist
   class B0,B pick
   class C near
-  class C0,F0,F cls
-  class C1,G0,G km
+  class F0,F cls
+  class G0,G km
+  linkStyle 0,2,4 stroke:#859ab6,stroke-width:2px
+  linkStyle 1,3,5 stroke:#bc6498,stroke-width:2px
+  linkStyle 6,7 stroke:#548ee1,stroke-width:2.5px
 ```
 
-*図4　左右とも補題AとBは共通。右では、AとBから導いたCも共有する*
+*図4　上はそれぞれの関数でAとBを組み合わせる案。下はその議論をCにまとめた案*
 
-右の設計では、`classify` は新しい点に、`lloyd` は手元の6点に、補題Cを適用します。どちらも、AとBから「近い中心を選べる」と導き直す必要はありません。**図2で見た補題の積み上げ方が、関数の分け方に表れました。**
+下の設計では、`classify` は新しい点に、`lloyd` は手元の6点に、補題Cを適用します。どちらも、AとBから「近い中心を選べる」と導き直す必要はありません。**図2で見た補題の積み上げ方が、関数の分け方に表れました。**
 
-右の矢印に書いたのは、呼び出し元の証明に使える戻り値の性質です。例えば、BからCへの矢印の `r = 0 ⇔ d₀ ≤ d₁` からは、距離が等しければ必ず0が返るとわかります。
+矢印には、呼び出し元の証明に使える戻り値の性質を書きました。例えば、BからCへの矢印の `r = 0 ⇔ d₀ ≤ d₁` からは、距離が等しければ必ず0が返るとわかります。
 
 ここまで、二つの中心はすでにわかっているものとしてきました。では、その中心が各グループの平均になっていることは、どう示せばよいでしょうか。
 
@@ -428,46 +406,50 @@ let (p, q) = fit_groups(a, b, c, d, e, f);
 
 3章の `argmin2` は、小さいほうを選ぶ関数でした。今度は大きいほうを選びたいので、別の関数が要りそうです。
 
-図6の右上にある `best_split` から、矢印を逆にたどってみます。オレンジの箱が、今回追加する関数です。
+図6の上下で、同じ記号と色の箱は同じ補題です。下の図でオレンジの箱を二つ加えました。`best_split` から矢印を逆にたどってみます。
 
 ```mermaid
-flowchart BT
-  accDescr: 分類と再割り当ては補題CとDを使う。回帰木では補題Dで左右の合計、補題Aでその差の絶対値を求められることから、分割候補一つを評価する補題Eを導く。Eを両候補に適用し、補題Bを使って差の大きい候補を選び、同点なら0を返す。
-  A["`**補題A　gap**
-差の絶対値を返す`"] --->|"`g₀ = ∣3x − p∣
-g₁ = ∣3x − q∣`"| C["`**補題C　assign**
-近い中心の番号を返す
-等距離なら 0`"]
-  B["`**補題B　argmin2**
-小さい方の番号を返す
-同点なら 0`"] --->|"`r ∈ {0, 1}
-r = 0 ⇔ g₀ ≤ g₁`"| C
-  C ---->|"`r は最近傍の番号
-同点なら r = 0`"| F["`**classify　C＋D**
-新しい点を最も近い
-クラスに分類する`"]
-  D["`**補題D　fit_groups**
-各組の合計を返す`"] ---->|"`p = a + b + c
-q = d + e + f`"| F
-  C ---->|"`r は最近傍の番号
-同点なら r = 0`"| G["`**lloyd　C＋D**
-各点を最も近い
-クラスタに割り当てる`"]
-  D ---->|"`p = a + b + c
-q = d + e + f`"| G
-  %% 補題CとDを同じ高さに並べる
-  B ~~~~ D
-  A ----->|"戻り値 = ∣p − q∣"| S["`**補題E　separation**
-左右の合計の差の
-絶対値を返す`"]
-  D --->|"`p = 左の和
-q = 右の和`"| S
-  S -->|"`first = 候補0の絶対差
-second = 候補1の絶対差`"| H["`**best_split　E＋B**
-差の大きい候補を選ぶ
-同点なら 0`"]
-  B ------>|"`r ∈ {0, 1}
-r = 0 ⇔ second ≤ first`"| H
+flowchart TB
+  accDescr: 上は分類と再割り当て、下は回帰木。A・B・Dは上下で同じ補題。上でAとBからCを導き、CとDを二つの証明で使う。下でAとDからEを導き、EとBで分割の選択を証明する。
+  subgraph prev["分類・再割り当て　C ＋ D"]
+    direction BT
+    A["`**A　gap**
+絶対差`"] -->|"距離の3倍"| C["`**C　assign**
+近い方の番号
+同点は 0`"]
+    B["`**B　argmin2**
+小さい方
+同点は 0`"] -->|"`r = 0 ⇔
+g₀ ≤ g₁`"| C
+    C -->|"最近傍"| F["`**classify**
+点を分類`"]
+    C --> G["`**lloyd**
+再割り当て`"]
+    D["`**D　fit_groups**
+各組の和`"] --> F
+    D -->|"平均の3倍"| G
+    B ~~~ D
+  end
+  subgraph tree["回帰木の分割　E ＋ B"]
+    direction BT
+    A2["`**A　gap**
+絶対差`"] -->|"∣p − q∣"| E["`**E　separation**
+左右の合計の
+絶対差`"]
+    D2["`**D　fit_groups**
+各組の和`"] -->|"`p は左の和
+q は右の和`"| E
+    E -->|"`候補0は first
+候補1は second`"| H["`**best_split**
+差が大きい方
+同点は 0`"]
+    B2["`**B　argmin2**
+小さい方
+同点は 0`"] -->|"`r = 0 ⇔
+second ≤ first`"| H
+    D2 ~~~ B2
+  end
+  prev ~~~ tree
   classDef dist fill:#e9eff6,stroke:#859ab6,color:#1e3753
   classDef pick fill:#f9e2ef,stroke:#bc6498,color:#84285e
   classDef near fill:#dfedff,stroke:#5d8bd5,color:#134681
@@ -475,24 +457,23 @@ r = 0 ⇔ second ≤ first`"| H
   classDef cls fill:#fff0c8,stroke:#cb902f,color:#764009
   classDef km fill:#eee9ff,stroke:#9574db,color:#503091
   classDef added fill:#ffe7d7,stroke:#d9772a,color:#8b380c
-  class A dist
-  class B pick
+  class A,A2 dist
+  class B,B2 pick
   class C near
-  class D center
+  class D,D2 center
   class F cls
   class G km
-  class S,H added
-  linkStyle 0 stroke:#859ab6,stroke-width:2px
-  linkStyle 1 stroke:#bc6498,stroke-width:2px
-  linkStyle 2,4 stroke:#548ee1,stroke-width:2px
-  linkStyle 3,5 stroke:#279170,stroke-width:2px
-  %% 回帰木の証明で使う4本をオレンジで示す
-  linkStyle 8 interpolate stepAfter stroke:#db803b,stroke-width:2px
-  linkStyle 9,10 stroke:#db803b,stroke-width:2px
-  linkStyle 7 interpolate stepBefore stroke:#db803b,stroke-width:2px
+  class E,H added
+  style prev fill:transparent,stroke:#859ab6
+  style tree fill:transparent,stroke:#db803b
+  linkStyle 0,7 stroke:#859ab6,stroke-width:2px
+  linkStyle 1,10 stroke:#bc6498,stroke-width:2.5px
+  linkStyle 2,3 stroke:#548ee1,stroke-width:2px
+  linkStyle 4,5,8 stroke:#279170,stroke-width:2px
+  linkStyle 9 stroke:#db803b,stroke-width:2px
 ```
 
-*図6　補題AとDからEを導き、EとBを使って分割候補を選ぶ*
+*図6　分類と再割り当てで使ったA・DからEを導き、EとBで分割を選ぶ*
 
 まず、補題Bからの矢印です。候補0を選ぶ条件 `first ≥ second` を、左右を入れ替えて書き直します。
 
@@ -534,7 +515,7 @@ argmin2(second, first)
 
 表の例では、左右の合計は候補0が3と9、候補1が9と3です。最後の呼び出しは `argmin2(6, 6)` なので、選ばれるのは候補0です。
 
-Rattleで証明したのは、左右の合計の差の絶対値を求め、その大小と同点の規則に従って候補を選ぶところまでです。平均が二乗誤差の和を最小にすることと、次のSSEの恒等式は、別途SymPyで確かめました。
+Rattleで証明したのは、左右の合計の差の絶対値を求め、その大小と同点の規則に従って候補を選ぶところまでです。平均が二乗誤差の和を最小にすることと、次のSSEの恒等式は、[SymPyのスクリプト](https://github.com/sunyeul/zenn-content/blob/main/examples/rattle-ml-library/verify_sympy.py)で別途確かめました。
 
 :::details 3点ずつに分けると、なぜ合計の差で比べられるのか
 
@@ -554,7 +535,7 @@ $$
 
 ### 4.4 リファクタリングの前後で実装と証明を比べる
 
-図4と同じように、切り出す前と後で、使える補題をそろえて比べてみます。どちらの設計でも、A・B・Dは証明済みです。
+図4と同じく、ここでも二つの設計案を比べます。どちらも補題A・B・Dを使って分割の選択が正しいことを示せます。違いは、**候補の評価値が正しいと示すとき、同じ議論を何度繰り返すか**です。
 
 | | 候補ごとに直接計算する場合 | `separation` を切り出した場合 |
 | --- | --- | --- |
@@ -585,7 +566,7 @@ def assign(x, p, q):
 
 関数を再利用していることは、コードを見ればわかります。では、2章で考えたように、**その関数について証明したことも、呼び出し元で使われている**と確かめるにはどうすればよいでしょうか。
 
-図6で、補題Bから `assign` と `best_split` に伸びる2本の矢印に注目します。どちらの証明でも「同点なら0」を使っているなら、Bからその保証だけを外すと、何が起きるでしょうか。
+図6で、ピンクの補題Bから伸びる矢印を追ってみます。上では `assign`、下では `best_split` に向かっています。どちらの証明でも「同点なら0」を使っているなら、Bからその保証だけを外すと、何が起きるでしょうか。
 
 ### 5.2 実装を変えずに数学的な仕様だけを変えてみる
 
@@ -651,7 +632,7 @@ Pythonでも同じ1行を関数に切り出せます。Rattleでは、その1行
 
 最後に、1章の `cap` と、2章で考えた2科目の合計に戻ります。
 
-![capは実行時に調整後の点数を返し、検証時には戻り値が満たす三つの条件を呼び出し側に提供する](/images/rattle-ml-library/fig14.png)
+![実行時はcapの戻り値80と100を足す。検証時は証明済みの事後条件を呼び出し元で使い、boundsから合計が200以下、keepとlimitから合計が180だと示す](/images/rattle-ml-library/fig14.png)
 *図8　一つの関数が持つ二つの役割*
 
 合計が200点以下だと示すには `bounds` 一つで十分でした。でも、80点と120点を調整した合計が180点になることは、`bounds` だけでは示せません。全員0点でも満たせる条件だからです。
@@ -665,6 +646,8 @@ Pythonでも同じ1行を関数に切り出せます。Rattleでは、その1行
 `argmin2` の実装を見れば、同点なら0を返すことはすぐにわかります。ところが、その一言を仕様から落とすと、呼び出す側で困ります。何を保証しておくとよいかは、**その先で何を証明したいか**によって変わります。
 
 今回扱ったのは、一次元の整数を3点ずつ2組に分けた例です。多次元の浮動小数点データを使った学習全体の正しさまでは示していません。
+
+また、証明の結果は、AnTTの証明検査器や実行に使ったコンパイラ、標準ライブラリの契約などが正しいことを[前提としています](https://github.com/rattle-foundation/rattle/blob/v0.1.0-preview.2/rattle/docs/THREAT_MODEL.md#what-is-trusted)。
 
 ### 6.3 数学的な性質を単位としたライブラリ
 
