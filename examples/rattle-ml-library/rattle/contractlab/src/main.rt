@@ -1,0 +1,119 @@
+// All means are represented exactly by their numerator over 3.
+#[total]
+pub fn mean3(a: u32, b: u32, c: u32) -> u64
+    ensures balance { result ≡ a + b + c }
+{
+    (a as u64) + (b as u64) + (c as u64)
+}
+
+// A correct optimizer for a different loss. The comparator t is unbounded.
+#[total]
+pub fn median3(a: u32, b: u32, c: u32) -> u32
+    ensures optimal {
+        (t : ℕ) → specs.absolute_loss a b c result ≤ specs.absolute_loss a b c t
+    }
+{
+    if a <= b {
+        if b <= c { b } else if a <= c { c } else { a }
+    } else {
+        if a <= c { a } else if b <= c { c } else { b }
+    }
+}
+
+#[total]
+pub fn fit_groups(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) -> (u64, u64)
+    ensures left  { result.0 ≡ a + b + c }
+    ensures right { result.1 ≡ d + e + f }
+{
+    (mean3(a, b, c), mean3(d, e, f))
+}
+
+#[total]
+pub fn gap(x: u64, y: u64) -> u64
+    ensures distance { result ≡ specs.dist x y }
+{
+    if x >= y { x - y } else { y - x }
+}
+
+#[total]
+pub fn argmin2(left: u64, right: u64) -> u8
+    ensures choice { specs.Choice left right result }
+{
+    if left <= right { 0 } else { 1 }
+}
+
+#[total]
+pub fn assign(x: u32, p: u64, q: u64) -> u8
+    ensures nearest { specs.Nearest x p q result }
+{
+    let t = (x as u64) * 3;
+    argmin2(gap(t, p), gap(t, q))
+}
+
+// Nearest centroid prediction with equally sized classes and uniform priors.
+#[total]
+pub fn classify(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, x: u32) -> u8
+    ensures nearest { specs.Nearest x (a + b + c) (d + e + f) result }
+{
+    let (p, q) = fit_groups(a, b, c, d, e, f);
+    assign(x, p, q)
+}
+
+// Start from labels 000111. Refit the two centers, then reassign all points.
+#[total]
+pub fn lloyd(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) -> (u8, u8, u8, u8, u8, u8)
+    ensures a_label { specs.Nearest a (a + b + c) (d + e + f) result.0 }
+    ensures b_label { specs.Nearest b (a + b + c) (d + e + f) result.1 }
+    ensures c_label { specs.Nearest c (a + b + c) (d + e + f) result.2 }
+    ensures d_label { specs.Nearest d (a + b + c) (d + e + f) result.3 }
+    ensures e_label { specs.Nearest e (a + b + c) (d + e + f) result.4 }
+    ensures f_label { specs.Nearest f (a + b + c) (d + e + f) result.5 }
+{
+    let (p, q) = fit_groups(a, b, c, d, e, f);
+    (assign(a, p, q), assign(b, p, q), assign(c, p, q),
+     assign(d, p, q), assign(e, p, q), assign(f, p, q))
+}
+
+#[total]
+pub fn separation(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) -> u64
+    ensures exact { result ≡ specs.dist (a + b + c) (d + e + f) }
+{
+    let (p, q) = fit_groups(a, b, c, d, e, f);
+    gap(p, q)
+}
+
+// Compare balanced splits ABC|DEF and ACE|BDF. For equal leaf sizes, the
+// larger separation minimizes SSE. Compare the scores in reverse order.
+#[total]
+pub fn best_split(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32) -> u8
+    ensures selection {
+        specs.Choice (specs.dist (a + c + e) (b + d + f))
+                     (specs.dist (a + b + c) (d + e + f)) result
+    }
+{
+    let first = separation(a, b, c, d, e, f);
+    let second = separation(a, c, e, b, d, f);
+    argmin2(second, first)
+}
+
+// The driver is exercised by Python, outside the numerical contracts.
+#[unconfined]
+fn main() {
+    let mut args = std::env::args();
+    let _ = args.next();
+    while let Some(first) = args.next() {
+        let a = first.parse::<u32>().unwrap();
+        let b = args.next().unwrap().parse::<u32>().unwrap();
+        let c = args.next().unwrap().parse::<u32>().unwrap();
+        let d = args.next().unwrap().parse::<u32>().unwrap();
+        let e = args.next().unwrap().parse::<u32>().unwrap();
+        let f = args.next().unwrap().parse::<u32>().unwrap();
+        let x = args.next().unwrap().parse::<u32>().unwrap();
+        let (p, q) = fit_groups(a, b, c, d, e, f);
+        let (l0, l1, l2, l3, l4, l5) = lloyd(a, b, c, d, e, f);
+        let k = classify(a, b, c, d, e, f, x);
+        let j = best_split(a, b, c, d, e, f);
+        println!("{} {} {} {} {} {} {} {} {} {} {} {}",
+                 mean3(a, b, c), median3(a, b, c), p, q, k, l0, l1, l2, l3, l4, l5, j);
+    }
+}

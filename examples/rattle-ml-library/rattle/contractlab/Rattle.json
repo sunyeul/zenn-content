@@ -1,0 +1,12 @@
+{
+  "name": "contractlab",
+  "version": "0.1.0",
+  "crates": {
+    "contractlab": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

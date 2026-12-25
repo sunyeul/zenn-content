@@ -1,0 +1,17 @@
+-- Quantities here are mathematical naturals, with truncated subtraction.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from std.Path use ◌≡◌
+
+abbrev pub dist : ℕ → ℕ → ℕ
+dist x y = (x - y) + (y - x)
+
+-- Index of the smaller cost. Ties belong to index zero.
+abbrev pub Choice : ℕ → ℕ → ℕ → Type 0
+Choice a b i = (i ≤ 1) × (i ≡ 0 → a ≤ b) × (i ≡ 1 → b < a)
+
+-- p and q are three times the two centers.
+abbrev pub Nearest : ℕ → ℕ → ℕ → ℕ → Type 0
+Nearest x p q i = Choice (dist (3 * x) p) (dist (3 * x) q) i
+
+abbrev pub absolute_loss : ℕ → ℕ → ℕ → ℕ → ℕ
+absolute_loss a b c y = dist a y + dist b y + dist c y

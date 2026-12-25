@@ -1,0 +1,81 @@
+// Select the first minimizer from any non-empty slice of integer distance keys.
+#[total]
+pub fn nearest(ds: &[u64]) -> usize
+    requires nonempty { 0 < length ds.now }
+    ensures first { specs.First ds.now (length ds.now) result }
+{
+    let n = ds.len();
+    let mut best = 0usize;
+    let mut index = 1usize;
+    while index < n {
+        if ds[index] < ds[best] {
+            best = index;
+        }
+        index += 1;
+    }
+    best
+}
+
+#[total]
+pub fn gap(x: u64, y: u64) -> u64
+    ensures distance { result ≡ specs.dist x y }
+{
+    if x >= y { x - y } else { y - x }
+}
+
+// Two arbitrary one-dimensional representatives. Candidate zero wins ties.
+#[total]
+pub fn assign(x: u64, a: u64, b: u64) -> usize
+    ensures nearest { specs.Nearest x a b result }
+{
+    let ds = [gap(x, a), gap(x, b)];
+    nearest(&ds)
+}
+
+// Only the abscissa is observed. Use the response of the nearest of two donors.
+#[total]
+pub fn impute(x: u32, a: u32, b: u32, va: u32, vb: u32) -> u32
+    ensures first { specs.dist x a ≤ specs.dist x b → result ≡ va }
+    ensures second { specs.dist x b < specs.dist x a → result ≡ vb }
+{
+    if assign(x as u64, a as u64, b as u64) == 0 { va } else { vb }
+}
+
+// Two adjacent bins of width w starting at lo. Doubling makes midpoints
+// exact even for an odd width. Right bin first: equal distances go right.
+#[total]
+pub fn uniform_bin(x: u32, lo: u32, w: u32) -> u8
+    requires positive { 0 < w }
+    ensures left { x < lo + w → result ≡ 0 }
+    ensures right { lo + w ≤ x → result ≡ 1 }
+{
+    let a = 2 * (lo as u64) + (w as u64);
+    let b = a + 2 * (w as u64);
+    if assign(2 * (x as u64), b, a) == 0 { 1 } else { 0 }
+}
+#[unconfined]
+fn main() {
+    for row in std::env::args().skip(1) {
+        let mut parts = row.split(',');
+        let op = parts.next().unwrap();
+        if op == "bin" {
+            let x = parts.next().unwrap().parse::<u32>().unwrap();
+            let lo = parts.next().unwrap().parse::<u32>().unwrap();
+            let w = parts.next().unwrap().parse::<u32>().unwrap();
+            assert!(w > 0);
+            println!("{}", uniform_bin(x, lo, w));
+        } else if op == "imp" {
+            let x = parts.next().unwrap().parse::<u32>().unwrap();
+            let a = parts.next().unwrap().parse::<u32>().unwrap();
+            let b = parts.next().unwrap().parse::<u32>().unwrap();
+            let va = parts.next().unwrap().parse::<u32>().unwrap();
+            let vb = parts.next().unwrap().parse::<u32>().unwrap();
+            println!("{}", impute(x, a, b, va, vb));
+        } else {
+            assert!(op == "min");
+            let ds: Vec<u64> = parts.map(|s| s.parse::<u64>().unwrap()).collect();
+            assert!(ds.len() > 0);
+            println!("{}", nearest(&ds));
+        }
+    }
+}

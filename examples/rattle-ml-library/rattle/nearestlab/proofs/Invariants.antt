@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+use Rattle.nearestlab.crate.given {𝓁} as asked_for
+from Rattle.nearestlab.specs use First
+
+abbrev pub nearest : asked_for.nearest-given
+nearest = record {
+    loop-index = λ now. now.index ≤ now.n × First now.ds.now now.index now.best;
+    loop-index-measure = λ now. now.n - now.index;
+}

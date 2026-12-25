@@ -6,6 +6,7 @@
 
 | 記事 | 原稿 | ノートブック |
 | --- | --- | --- |
+| [Rattleで機械学習ライブラリを作ったら、どんな設計になるだろう？](https://zenn.dev/sunyeul89/articles/rattle-ml-library) | [原稿](articles/rattle-ml-library.md) | — |
 | [ボードゲームの「コツ」をPythonとZ3で探してみたら、相手の手を読まずに済んだ](https://zenn.dev/sunyeul89/articles/puerto-rico-cegis) | [原稿](articles/puerto-rico-cegis.md) | [Colab](https://colab.research.google.com/github/sunyeul/zenn-content/blob/main/notebooks/puerto_rico_cegis_ja.ipynb) |
 | [Google Meetのチャットをニコ動風にWebページへ流すChrome拡張を作った](https://zenn.dev/sunyeul89/articles/meet-flow-introduction) | [原稿](articles/meet-flow-introduction.md) | — |
 | [クラシック・データサイエンスの現在地 #2 k-means — 少数の代表から圧縮・検索・学習へ](https://zenn.dev/sunyeul89/articles/classic-kmeans) | [原稿](articles/classic-kmeans.md) | — |
