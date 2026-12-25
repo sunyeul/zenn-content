@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Formulation"
+  short_description: "Derive claims and test their assumptions"
+  default_prompt: "Use $research-formulation to formalize this question and test its generalization."

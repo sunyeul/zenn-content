@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Experiment"
+  short_description: "Design and run reproducible comparisons"
+  default_prompt: "Use $research-experiment to compare this method against a simple baseline."

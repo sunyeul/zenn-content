@@ -42,8 +42,8 @@
 | `notebooks/` | 記事に対応するJupyterノートブック |
 | `docs/` | 運用ルール、[問いの立て方](docs/author-profile.md)、[続編の候補](docs/research-backlog.md)、記事の関連資料 |
 | `AGENTS.md` | AIエージェント共通の指示（`CLAUDE.md`はこれを読み込むだけ） |
-| `.agents/skills/` | [企画・執筆・レビュー・推敲](AGENTS.md#作業に応じて選ぶスキル)の原本 |
-| `.codex/agents/`・`.claude/agents/` | 依頼時に原稿を独立して読むレビュー担当の設定 |
+| `.agents/skills/` | [企画・定式化・実験・執筆・レビュー・推敲](AGENTS.md#作業に応じて選ぶスキル)の原本 |
+| `.codex/agents/`・`.claude/agents/` | [研究の問い・実験・読者の観点で分担するレビュー担当](AGENTS.md#レビューを分担するとき)の設定 |
 | `.claude/skills/` | Claude Code用。原本へのシンボリックリンク |
 | `Taskfile.yml` | Zenn CLIをまとめたタスク定義 |
 

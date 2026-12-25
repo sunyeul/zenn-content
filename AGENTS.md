@@ -22,18 +22,28 @@ Zennの記事・スクラップと、記事で使うノートブック・画像�
 
 | 依頼 | 読むもの |
 | --- | --- |
-| 企画・続編の調査、比較実験の設計、スクラップ原稿 | [zenn-research](.agents/skills/zenn-research/SKILL.md) |
+| 企画、先行研究・続編の調査、スクラップ原稿 | [zenn-research](.agents/skills/zenn-research/SKILL.md) |
+| 数式化・導出、一般化が成り立つ条件、反例の探索 | [research-formulation](.agents/skills/research-formulation/SKILL.md) |
+| 比較実験の設計・実装・再現、検証用ノートブック | [research-experiment](.agents/skills/research-experiment/SKILL.md) |
 | 記事の執筆・修正、スクラップからの本文化 | [zenn-blog-writing](.agents/skills/zenn-blog-writing/SKILL.md) |
-| 原稿の批評・根拠の検証 | [zenn-review](.agents/skills/zenn-review/SKILL.md) |
+| 研究の問い・実験・原稿の批評、根拠の検証 | [zenn-review](.agents/skills/zenn-review/SKILL.md) |
 | 本人が文章の流れの改善を明示した場合のみ | [cognitive-rhythm-writing](.agents/skills/cognitive-rhythm-writing/SKILL.md) |
 | 公開前の点検・記事の公開操作 | [Zenn運用ルール](docs/zenn-operations.md#公開前の点検) |
 
-例として、誤字だけなら記事の修正、スクラップの投稿だけなら上の投稿手順で足りる。書き方を固定しない。企画の参考は[問いの立て方](docs/author-profile.md)と[続編の候補](docs/research-backlog.md)にある。
+例えば「2品目の結論は3品目にも通用するか」なら、まず定式化で前提と反例を調べる。全探索も頼まれたら、実験でその条件を検査し、探索範囲を記録する。論文やノートブックの作業はそこで終えてよい。スクラップや記事への転用は依頼に応じて行う。
+
+誤字だけなら記事の修正、スクラップの投稿だけなら上の投稿手順で足りる。書き方を固定しない。企画の参考は[問いの立て方](docs/author-profile.md)と[続編の候補](docs/research-backlog.md)にある。
 
 原本は `.agents/skills/` に置き、追加・改名・削除時には `.claude/skills/` のシンボリックリンクもそろえる。
 
 ## レビューを分担するとき
 
-通常は主担当がレビューする。本人がサブエージェントによるレビューを頼んだ場合は、[Codex の zenn_reviewer](.codex/agents/zenn-reviewer.toml) または [Claude Code の zenn-reviewer](.claude/agents/zenn-reviewer.md) に対象箇所、読者、根拠資料と観点（根拠・読者・両方）を渡す。専用設定が使えない場合も同じレビュー手順を使い、独立レビューの有無を明記する。
+通常は主担当がレビューする。本人がサブエージェントによる検討を頼んだ場合は、必要な役割だけを選ぶ。各担当に依頼の範囲、対象資料、想定読者を渡す。外部の原典を参照できない担当には確認済みの該当箇所も渡す。
 
-レビュー担当は指摘だけを返す。主担当が原資料で確かめ、採否と修正を引き受ける。投稿・マージは委任しない。
+| 観点 | Codex | Claude Code |
+| --- | --- | --- |
+| 先行研究と重なる点、問いの独自性 | [research_critic](.codex/agents/research-critic.toml) | [research-critic](.claude/agents/research-critic.md) |
+| 比較条件、再現性、結論の範囲 | [experiment_reviewer](.codex/agents/experiment-reviewer.toml) | [experiment-reviewer](.claude/agents/experiment-reviewer.md) |
+| 読者がつまずく箇所、冒頭の問いと結論の対応 | [reader_reviewer](.codex/agents/reader-reviewer.toml) | [reader-reviewer](.claude/agents/reader-reviewer.md) |
+
+判断基準は [zenn-review](.agents/skills/zenn-review/SKILL.md) に集約する。各担当は指摘だけを返す。主担当が原資料で指摘を確かめ、採否と修正を引き受ける。投稿・マージは委任しない。専用設定を使えない場合は同じ観点で確認し、独立レビューの有無を明記する。
