@@ -3,7 +3,7 @@ title: "Rattleで機械学習ライブラリを作ったら、どんな設計に
 emoji: "📐"
 type: "tech"
 topics: ["rattle", "機械学習", "scikitlearn", "形式検証", "python"]
-published: false
+published: true
 ---
 
 ## 1. Rattleというプログラミング言語
