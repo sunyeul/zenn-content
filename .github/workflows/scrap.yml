@@ -1,0 +1,73 @@
+name: Zenn Scrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 操作（create は新規公開、post は追記、update-comment は修正）
+        type: choice
+        required: true
+        options: [create, post, update-comment]
+      file:
+        description: main にある公開用の原稿（例 scraps/llm-speed/001.md）
+        type: string
+        required: true
+      title:
+        description: 新規公開するタイトル（create のみ）
+        type: string
+      scrap:
+        description: 公開済みスクラップのURLまたはslug（追記・修正時）
+        type: string
+      comment:
+        description: 修正するコメントのslug（update-comment のみ）
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Zennに投稿
+        shell: bash
+        env:
+          ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
+          OPERATION: ${{ inputs.operation }}
+          FILE: ${{ inputs.file }}
+          TITLE: ${{ inputs.title }}
+          SCRAP: ${{ inputs.scrap }}
+          COMMENT: ${{ inputs.comment }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ -n "$ZENN_API_KEY" ]] || fail 'Repository secret に ZENN_API_KEY を登録してください'
+          [[ "$FILE" =~ ^scraps/[a-z0-9][a-z0-9_-]*/[0-9]{3,}\.md$ &&
+             -f "$FILE" && "$(realpath -- "$FILE")" == "$GITHUB_WORKSPACE/$FILE" ]] ||
+            fail 'scraps/テーマ名/001.md の形式で main にある原稿を指定してください'
+
+          case "$OPERATION" in
+            create)
+              [[ -n "$TITLE" && -z "$SCRAP" && -z "$COMMENT" ]] || fail '新規公開にはタイトルを指定してください'
+              args=(create --title="$TITLE")
+              ;;
+            post)
+              [[ -n "$SCRAP" && -z "$TITLE" && -z "$COMMENT" ]] || fail '追記にはスクラップを指定してください'
+              args=(post "$SCRAP")
+              ;;
+            update-comment)
+              [[ -n "$SCRAP" && -n "$COMMENT" && -z "$TITLE" ]] || fail '修正にはスクラップとコメントのslugを指定してください'
+              args=(update-comment "$SCRAP" "$COMMENT")
+              ;;
+            *) fail '操作を選択してください' ;;
+          esac
+          [[ "$SCRAP" != -* && "$COMMENT" != -* ]] || fail 'URLまたはslugが不正です'
+          node_modules/.bin/zenn scrap "${args[@]}" --file "$FILE"

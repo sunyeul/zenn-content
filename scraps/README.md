@@ -1,12 +1,12 @@
 # スクラップの書き方と投稿手順
 
-1つのテーマを1つのディレクトリにまとめ、コメントごとにMarkdownファイルを作ります。[ZennのGitHub連携](https://zenn.dev/zenn/articles/setup-zenn-github-with-export)ではスクラップは同期されません。原稿はPRで管理し、Zennに反映するときは[公式CLI](https://info.zenn.dev/2026-10-20-scrap-public-api-and-cli)で1件ずつ投稿します。
+1つのテーマを1つのディレクトリにまとめ、コメントごとにMarkdownファイルを作ります。[ZennのGitHub連携](https://zenn.dev/zenn/articles/setup-zenn-github-with-export)ではスクラップは同期されません。原稿はPRで管理し、マージ後にGitHub Actionsから1件ずつ手動で投稿します。
 
 **このリポジトリは公開されています。** 下書きもpushした時点で誰でも読めます。限定公開の原稿やURL、APIキーはコミットしないでください。
 
 ## 原稿を作る
 
-リポジトリのルートで実行します。原稿の作成にAPIキーは不要です。`NAME` は英小文字か数字で始め、2文字目以降は `-` と `_` も使えます。
+リポジトリのルートで実行します。原稿の作成にAPIキーは不要です。`NAME` は英小文字か数字で始め、2文字目以降は `-` と `_` も使えます。Taskを使わない場合は `npm run new:scrap -- llm-speed` で作れます。
 
 ```bash
 task new:scrap NAME=llm-speed
@@ -14,38 +14,34 @@ task new:scrap NAME=llm-speed
 
 初回は `scraps/llm-speed/001.md`、同じコマンドをもう一度実行すると `002.md` ができます。ファイルの中身はすべて本文として送信されるので、記事用のfront matterは付けません。
 
-## 投稿前の準備
+## 初回の設定
 
-[ZennのAPIキー設定](https://zenn.dev/settings/api-keys)でスクラップの書き込み権限を付けたキーを発行します。下の `get` でコメントを確認する場合は読み取り権限も必要です。
+1. [ZennのAPIキー設定](https://zenn.dev/settings/api-keys)でスクラップの書き込み権限を付けたキーを発行します。
+2. [New repository secret](https://github.com/sunyeul/zenn-content/settings/secrets/actions/new) を開き、Name に `ZENN_API_KEY`、Secret にキーの値だけを入力して **Add secret** を押します。
 
-環境変数 `ZENN_API_KEY` を設定するか、リポジトリ直下の `.env.local`（Gitの管理対象外）に次の1行を保存します。
+[シークレット](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)はワークフロー内で[Zenn CLI](https://info.zenn.dev/2026-10-20-scrap-public-api-and-cli)を実行するステップにだけ渡します。手元にキーを保存する必要はありません。
 
-```dotenv
-ZENN_API_KEY=ここを発行したキーに置き換える
-```
+## GitHubから投稿する
 
-## 新規作成・追記・修正
+[Actions → Zenn Scrap](https://github.com/sunyeul/zenn-content/actions/workflows/scrap.yml) で **Run workflow** を開き、ブランチに `main`、`file` に `scraps/llm-speed/001.md` のようなパスを指定します。操作に応じて次の項目だけを入力します。
 
-以下の `create` は**すぐに一般公開**します。限定公開にする場合は `--unlisted` を付けます。限定公開でもURLを知っている人は読めます。
+| operation | 操作 | file 以外に入力する項目 |
+| --- | --- | --- |
+| `create` | 新しいスクラップを一般公開 | `title` にタイトル |
+| `post` | コメントを追加 | `scrap` に公開済みスクラップのURLかslug |
+| `update-comment` | コメントを修正 | `scrap` に同じURLかslug、`comment` にコメントのslug |
 
-```bash
-task scrap -- create --title 'LLMの推論速度を測る' --file scraps/llm-speed/001.md
-```
+実行すると指定した原稿がZennに反映されます。入力内容とログは公開されるため、キーや限定公開のURLを入力しないでください。`create` と `post` は再実行すると重複するので、結果が分からないときは先にZennを確認します。
 
-表示されたURLを控えます。ローカルのディレクトリ名とZennのslugは別です。次の原稿を書いたら、同じスクラップに追記します。
+作成したスクラップのURLは実行ログで確認できます。修正するコメントのslugは、Zennの[「コメントリンクをコピー」](https://info.zenn.dev/2026-09-10-scrap-comment-ogp)で取得した `https://zenn.dev/link/comments/{slug}` の末尾です。
 
-```bash
-SCRAP='ここを作成時のURLに置き換える'
-task scrap -- post "$SCRAP" --file scraps/llm-speed/002.md
-```
+## ターミナルから同じワークフローを実行する
 
-投稿済みの本文を直すときは `get` で対象コメントの `slug` を確認してから、修正したファイルを指定します。
+[GitHub CLI](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) からも、リポジトリに書き込み権限のあるアカウントで実行できます。使うのは `main` にある原稿です。
 
 ```bash
-task scrap -- get "$SCRAP"
-task scrap -- update-comment "$SCRAP" '<コメントのslug>' --file scraps/llm-speed/002.md
+gh workflow run scrap.yml -R sunyeul/zenn-content --ref main \
+  -f operation=create -f file=scraps/llm-speed/001.md -f title='LLMの推論速度を測る'
 ```
 
-`create` と `post` は実行するたびに新規投稿します。通信エラーで結果が分からないときは、再実行の前に `task scrap -- list` や `get` で確認してください。
-
-Taskを使わない場合は `task new:scrap NAME=llm-speed` を `npm run new:scrap -- llm-speed` に、`task scrap --` を `npm run scrap --` に置き換えます。
+`task scrap --` と `npm run scrap --` は手元のZenn CLIを直接実行します。こちらで投稿する場合は、シェルの環境変数 `ZENN_API_KEY` が別途必要です。
