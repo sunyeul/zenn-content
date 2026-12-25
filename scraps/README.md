@@ -21,19 +21,26 @@ task new:scrap NAME=llm-speed
 
 [シークレット](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)はワークフロー内で[Zenn CLI](https://info.zenn.dev/2026-10-20-scrap-public-api-and-cli)を実行するステップにだけ渡します。手元にキーを保存する必要はありません。
 
-## GitHubから投稿する
+## GitHubから投稿・削除する
 
-[Actions → Zenn Scrap](https://github.com/sunyeul/zenn-content/actions/workflows/scrap.yml) で **Run workflow** を開き、ブランチに `main`、`file` に `scraps/llm-speed/001.md` のようなパスを指定します。操作に応じて次の項目だけを入力します。
+[Actions → Zenn Scrap](https://github.com/sunyeul/zenn-content/actions/workflows/scrap.yml) で **Run workflow** を開き、ブランチに `main` を選びます。投稿・修正時は `file` に `scraps/llm-speed/001.md` のような原稿のパスを指定します。削除時は `file` を空欄にします。
 
 | operation | 操作 | file 以外に入力する項目 |
 | --- | --- | --- |
 | `create` | 新しいスクラップを一般公開 | `title` にタイトル |
 | `post` | コメントを追加 | `scrap` に公開済みスクラップのURLかslug |
 | `update-comment` | コメントを修正 | `scrap` に同じURLかslug、`comment` にコメントのslug |
+| `delete` | スクラップと全コメントを完全に削除 | `scrap` に `https://zenn.dev/sunyeul89/scraps/…` 形式の公開URL、`title` に現在のタイトル |
 
-実行すると指定した原稿がZennに反映されます。入力内容とログは公開されるため、キーや限定公開のURLを入力しないでください。`create` と `post` は再実行すると重複するので、結果が分からないときは先にZennを確認します。
+入力内容とログは公開されるため、キーや限定公開のURLを入力しないでください。`create` と `post` は再実行すると重複するので、結果が分からないときは先にZennを確認します。
 
 作成したスクラップのURLは実行ログで確認できます。修正するコメントのslugは、Zennの[「コメントリンクをコピー」](https://info.zenn.dev/2026-09-10-scrap-comment-ogp)で取得した `https://zenn.dev/link/comments/{slug}` の末尾です。
+
+### スクラップを削除する場合
+
+**削除は取り消せません。** `delete` は公開ページのタイトルが入力と一致したときだけアーカイブし、Zennの応答でslug・タイトル・アーカイブ状態を確認してから削除します。完了後は実行ログと公開URLを確認します。途中で止まるとアーカイブ済みの状態で残ることがあります。その場合は再実行せず、Zennの管理画面で状態を確認してください。
+
+GitHub上の原稿は残ります。原稿も不要なら別途PRで削除します。原稿を削除しただけではZennのスクラップは消えません。
 
 ## ターミナルから同じワークフローを実行する
 

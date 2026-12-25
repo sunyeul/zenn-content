@@ -1,8 +1,6 @@
 name: Zenn Scrap
 
 on:
-  push:
-    branches: [feat/scrap-delete]
   workflow_dispatch:
     inputs:
       operation:
@@ -29,7 +27,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/scrap-delete' && github.actor == 'sunyeul' && github.repository == 'sunyeul/zenn-content' && github.run_attempt == '1'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -44,11 +42,11 @@ jobs:
         shell: bash
         env:
           ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
-          OPERATION: delete
-          FILE: ''
-          TITLE: 'ZennのスクラップをGitHub Actionsから投稿してみる'
-          SCRAP: 'https://zenn.dev/sunyeul89/scraps/7544482b64139c'
-          COMMENT: ''
+          OPERATION: ${{ inputs.operation }}
+          FILE: ${{ inputs.file }}
+          TITLE: ${{ inputs.title }}
+          SCRAP: ${{ inputs.scrap }}
+          COMMENT: ${{ inputs.comment }}
         run: |
           fail() { echo "::error::$1"; exit 1; }
           [[ -n "$ZENN_API_KEY" ]] || fail 'Repository secret に ZENN_API_KEY を登録してください'
@@ -66,17 +64,12 @@ jobs:
           client = http.client.HTTPSConnection("zenn.dev", timeout=15)
           client.request("GET", urlsplit(os.environ["SCRAP"]).path)
           page = client.getresponse()
-          body = page.read().decode('utf-8')
-          ids = re.findall(r'id="comment-([a-z0-9_-]+)"', body)
-          if sorted(ids) != ['6ad8db3a440a90', 'ea319f4362e09a']:
-              raise SystemExit('コメントの構成が変わったため処理中止')
-          title = re.search(r"<title\b[^>]*>([^<]*)</title>", body)
+          title = re.search(r"<title\b[^>]*>([^<]*)</title>", page.read().decode("utf-8"))
           if page.status != 200 or not title or html.unescape(title[1]) != os.environ["TITLE"]:
               raise SystemExit("公開URLまたはタイトルが一致しないため、処理を中止しました")
           PY
 
             node_modules/.bin/zenn scrap update "$SCRAP" --archived --machine-readable |
-              tee >(jq -c '.scrap | {fields:keys,archived,slug}' >&2) |
               jq -e --arg slug "${SCRAP##*/}" --arg title "$TITLE" \
                 '.scrap | .slug == $slug and .title == $title and .archived == true' >/dev/null ||
               fail 'アーカイブ結果を確認できません。削除せずに停止しました。Zennで状態を確認してください'
