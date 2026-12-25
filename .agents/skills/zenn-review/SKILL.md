@@ -7,9 +7,11 @@ description: Critique an existing research question, experiment, Zenn draft, scr
 
 Inspect the requested scope. Use the relevant perspectives for a general critique. When assigned one perspective, stay within it. For a diff, read enough context to distinguish new problems from existing ones. Do not edit files, publish, run workflows or delegate as part of this review.
 
+For blog reviews, judge sufficiency against the author's question. Identify removable detours before proposing additions. If a claim overreaches, narrow it when that still answers the question. Otherwise identify the missing evidence or state what remains unresolved. A broader study is not a prerequisite for a bounded answer.
+
 ## Research question
 
-Compare the proposed contribution with the closest prior work and the author's earlier results. Identify what has already been answered under the same assumptions, what changes the decision, and the strongest alternative explanation. Distinguish a useful replication or tutorial from a novelty claim. When the sources are missing, flag the specific comparison that is still needed. Never infer novelty from a failed search. Suggest a sharper question only if it resolves an actual ambiguity.
+Check that the draft answers the author's question. Compare with prior work for claims of novelty, priority or comparative advantage, or when requested. For those comparisons, state what is already known under the same assumptions. Flag missing comparisons only when the answer depends on them. Never infer novelty from a failed search. Suggest a sharper question only if it resolves an actual ambiguity.
 
 ## Experiment and evidence
 

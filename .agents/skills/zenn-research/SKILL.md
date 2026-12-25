@@ -5,10 +5,10 @@ description: Plan a Zenn topic, survey prior work, identify an independent quest
 
 # Finding an open question
 
-Use the requested starting point. For an open-ended pitch, consult [earlier approaches](../../../docs/author-profile.md). For a sequel, read the original article and look for later answers in [open questions](../../../docs/research-backlog.md), related scraps, code and primary sources. Do not infer novelty from the backlog.
+Start with the author's own question. For a blog post, identify what evidence would settle that question and where to stop. For an open-ended pitch, consult [earlier approaches](../../../docs/author-profile.md). For a sequel, read the original article and look for later answers in [open questions](../../../docs/research-backlog.md), related scraps, code and primary sources. Do not infer novelty from the backlog.
 
-- For a proposal, separate the source's question from the author's question. Look for the closest prior work using alternative terms and verify the scope in primary sources. Cite what was checked. Compare assumptions, evidence and decisions. A change of tool or dataset alone does not establish novelty. Explain what remains unanswered or why a replication would help.
-- Suggest a small test that could change the answer. For a requested derivation or counterexample use [formulation](../research-formulation/SKILL.md). For a detailed comparison or implementation use [experiment design](../research-experiment/SKILL.md).
+- For a proposal, separate the source's question from the author's question. Check the sources needed for the answer. For a literature survey or novelty claim, compare the closest primary sources and cite their scope. A personal question can be worth answering even when the result is known.
+- If the answer is open, suggest the smallest test that could settle it. Match evidence to the claim. A counterexample can settle a universal claim, while a working example can answer a feasibility question. For a requested derivation or counterexample use [formulation](../research-formulation/SKILL.md). For a detailed comparison or implementation use [experiment design](../research-experiment/SKILL.md).
 - For an explainer or implementation story, identify the reader's question and a concrete example they can follow. A benchmark is optional.
 - For a retrospective, distinguish what the published work demonstrated, what later evidence changes and what is still speculative. Offer a next test only where it adds information.
 
