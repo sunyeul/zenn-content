@@ -6,19 +6,19 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: 操作（create は新規公開、post は追記、update-comment は修正）
+        description: 操作（delete は全コメントを含むスクラップの完全削除）
         type: choice
         required: true
-        options: [create, post, update-comment]
+        options: [create, post, update-comment, delete]
       file:
-        description: main にある公開用の原稿（例 scraps/llm-speed/001.md）
+        description: main の原稿パス（delete のみ空欄）
         type: string
-        required: true
+        required: false
       title:
-        description: 新規公開するタイトル（create のみ）
+        description: create は新しいタイトル、delete は現在のタイトルを正確に入力
         type: string
       scrap:
-        description: 公開済みスクラップのURLまたはslug（追記・修正時）
+        description: スクラップのURL（追記・修正はslugも可）
         type: string
       comment:
         description: 修正するコメントのslug（update-comment のみ）
@@ -28,39 +28,8 @@ permissions:
   contents: read
 
 jobs:
-  check-target:
-    if: github.event_name == 'push' && github.repository == 'sunyeul/zenn-content' && github.actor == 'sunyeul'
-    permissions: {}
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: 公開ページとAPIの読み取り権限を確認（変更なし）
-        env:
-          ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
-        run: |
-          python3 - <<'PY'
-          import html, http.client, json, os, re
-          def get(path, headers):
-              con = http.client.HTTPSConnection('zenn.dev', timeout=15)
-              con.request('GET', path, headers=headers)
-              res = con.getresponse()
-              body = res.read()
-              con.close()
-              print("GET", path, "HTTP", res.status)
-              return res.status, body
-          title = "ZennのスクラップをGitHub Actionsから投稿してみる"
-          status, page = get('/sunyeul89/scraps/7544482b64139c', {})
-          print('Page title matches:', any(html.unescape(t) == title for t in re.findall('<title[^>]*>([^<]*)</title>', page.decode('utf-8', 'replace'))))
-          status, raw = get('/api/public-api/v0/scraps/7544482b64139c?count=10', {'Authorization': 'Bearer ' + os.environ['ZENN_API_KEY'].strip()})
-          if status == 200:
-              data = json.loads(raw)
-              s = data['scrap']
-              print('Scrap fields:', sorted(s))
-              print('Correct title, path, slug:', s.get('title')==title, s.get('path')=='/sunyeul89/scraps/7544482b64139c', s.get('slug')=='7544482b64139c')
-              print('Comment count:', len(data['comments']), 'more pages:', data['next_page'] is not None)
-          PY
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/scrap-delete' && github.actor == 'sunyeul' && github.repository == 'sunyeul/zenn-content' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -71,18 +40,49 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - name: Zennに投稿
+      - name: Zenn CLIを実行
         shell: bash
         env:
           ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
-          OPERATION: ${{ inputs.operation }}
-          FILE: ${{ inputs.file }}
-          TITLE: ${{ inputs.title }}
-          SCRAP: ${{ inputs.scrap }}
-          COMMENT: ${{ inputs.comment }}
+          OPERATION: delete
+          FILE: ''
+          TITLE: 'ZennのスクラップをGitHub Actionsから投稿してみる'
+          SCRAP: 'https://zenn.dev/sunyeul89/scraps/7544482b64139c'
+          COMMENT: ''
         run: |
           fail() { echo "::error::$1"; exit 1; }
           [[ -n "$ZENN_API_KEY" ]] || fail 'Repository secret に ZENN_API_KEY を登録してください'
+          if [[ "$OPERATION" == delete ]]; then
+            [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || fail '削除の再実行はできません。対象の状態を確認してください'
+            [[ "$SCRAP" =~ ^https://zenn\.dev/sunyeul89/scraps/[a-z0-9_-]{12,50}$ &&
+               -n "$TITLE" && -z "$FILE" && -z "$COMMENT" ]] ||
+              fail '削除には自分のスクラップの公開URLと現在のタイトルだけを指定してください'
+
+            # 書き込み専用のキーでも、アーカイブ前に公開ページのタイトルを照合する。
+            python3 - <<'PY'
+          import html, http.client, os, re
+          from urllib.parse import urlsplit
+
+          client = http.client.HTTPSConnection("zenn.dev", timeout=15)
+          client.request("GET", urlsplit(os.environ["SCRAP"]).path)
+          page = client.getresponse()
+          body = page.read().decode('utf-8')
+          ids = re.findall(r'id="comment-([a-z0-9_-]+)"', body)
+          if sorted(ids) != ['6ad8db3a440a90', 'ea319f4362e09a']:
+              raise SystemExit('コメントの構成が変わったため処理中止')
+          title = re.search(r"<title\b[^>]*>([^<]*)</title>", body)
+          if page.status != 200 or not title or html.unescape(title[1]) != os.environ["TITLE"]:
+              raise SystemExit("公開URLまたはタイトルが一致しないため、処理を中止しました")
+          PY
+
+            node_modules/.bin/zenn scrap update "$SCRAP" --archived --machine-readable |
+              tee >(jq -c '.scrap | {fields:keys,archived,slug}' >&2) |
+              jq -e --arg slug "${SCRAP##*/}" --arg title "$TITLE" \
+                '.scrap | .slug == $slug and .title == $title and .archived == true' >/dev/null ||
+              fail 'アーカイブ結果を確認できません。削除せずに停止しました。Zennで状態を確認してください'
+            exec node_modules/.bin/zenn scrap delete "$SCRAP" --yes
+          fi
+
           [[ "$FILE" =~ ^scraps/[a-z0-9][a-z0-9_-]*/[0-9]{3,}\.md$ &&
              -f "$FILE" && "$(realpath -- "$FILE")" == "$GITHUB_WORKSPACE/$FILE" ]] ||
             fail 'scraps/テーマ名/001.md の形式で main にある原稿を指定してください'
