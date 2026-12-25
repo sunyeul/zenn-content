@@ -1,6 +1,6 @@
 # zenn-content
 
-[Zenn（@sunyeul89）](https://zenn.dev/sunyeul89)で公開している記事の原稿と、記事で使うサンプルコード・ノートブック・画像を管理するリポジトリです。
+[Zenn（@sunyeul89）](https://zenn.dev/sunyeul89)の記事とスクラップの原稿、記事で使うサンプルコード・ノートブック・画像を管理するリポジトリです。
 
 ## 記事
 
@@ -35,9 +35,10 @@
 | --- | --- |
 | `articles/` | 記事の原稿（ファイル名がZennのslug） |
 | `books/` | 本の原稿（現在は未作成） |
+| [`scraps/`](scraps/) | スクラップの原稿（テーマごとに1ディレクトリ、コメントごとに1ファイル） |
 | `examples/` | 記事のサンプルコードと再現手順（[Rattleの実装と証明](examples/rattle-ml-library/rattle/)・[Pythonの参照実装と検算](examples/rattle-ml-library/)） |
 | `images/` | 記事で使う画像（記事ごとのサブディレクトリ） |
-| `scripts/` | 記事の検証と、上の記事一覧の更新に使うスクリプト |
+| `scripts/` | 記事の検証、記事一覧の更新、スクラップの原稿作成に使うスクリプト |
 | `notebooks/` | 記事に対応するJupyterノートブック |
 | `docs/` | 運用ルールと、記事に関連する資料（Meet FlowのPRD） |
 | `AGENTS.md` | AIエージェント共通の指示（`CLAUDE.md`はこれを読み込むだけ） |
@@ -62,13 +63,17 @@ npm ci
 | 記事の検証 | `task check` | `npm run check` |
 | 上の記事一覧の更新 | `task readme` | `npm run readme` |
 | 本の追加 | `task new:book SLUG=my-book-slug` | `npx zenn new:book --slug my-book-slug` |
+| スクラップの原稿を追加 | `task new:scrap NAME=llm-speed` | `npm run new:scrap -- llm-speed` |
+| スクラップの投稿方法を確認 | `task scrap -- --help` | `npm run scrap -- --help` |
 | 記事の一覧 | `task list:articles` | `npx zenn list:articles` |
 
 プレビューのポートを変えるときは`task preview PORT=3000`のように指定します。すべてのタスクは`task --list`で確認できます。`task check`と同じ検証は、PRを作ると自動でも実行されます。
 
 新しい記事は`published: false`で書き始め、公開するときに`published: true`へ変更します。
 
-ブランチ、公開、修正、削除の手順は[Zenn運用ルール](docs/zenn-operations.md)にまとめています。
+記事のブランチ、公開、修正、削除の手順は[Zenn運用ルール](docs/zenn-operations.md)にまとめています。
+
+スクラップはGitHubから自動で同期されません。[スクラップの書き方と投稿手順](scraps/)に沿って、投稿したいファイルをCLIで指定します。
 
 ## 参考
 
