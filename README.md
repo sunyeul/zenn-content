@@ -13,6 +13,21 @@
 | [QD-Recは推薦理由をどう育てる？米国株で探索・転用・入れ替えを観察してみた](https://zenn.dev/sunyeul89/articles/qd-rec-stock-ideas) | [原稿](articles/qd-rec-stock-ideas.md) | — |
 | [TimesFM 3で施策の効果は測れる？「効果なし」と「効果あり」で確かめてみた](https://zenn.dev/sunyeul89/articles/timesfm3-causalimpact-validation) | [原稿](articles/timesfm3-causalimpact-validation.md) | [Colab](https://colab.research.google.com/github/sunyeul/zenn-content/blob/main/notebooks/timesfm3_causalimpact_bsts_validation_ja.ipynb) |
 | [TimesFM 3をColabで試す：関連データや予定を足すと予測は変わる？](https://zenn.dev/sunyeul89/articles/timesfm-3-handson) | [原稿](articles/timesfm-3-handson.md) | [Colab](https://colab.research.google.com/github/sunyeul/zenn-content/blob/main/notebooks/timesfm3_catchup_colab_ja.ipynb) |
+| [クラシック・データサイエンスの現在地 #1 Bootstrap — 統計学が「計算」を手に入れたとき](https://zenn.dev/sunyeul89/articles/79ebc5f6194099) | [原稿](articles/79ebc5f6194099.md) | — |
+| [AI Agent の「改善した気がする」をやめる：改善ループを trace で見えるようにした](https://zenn.dev/sunyeul89/articles/0d51dea1eae162) | [原稿](articles/0d51dea1eae162.md) | — |
+| [SkillOpt に学ぶ、「スキルを証拠で育てる」小さな実験](https://zenn.dev/sunyeul89/articles/c8f32b161d5559) | [原稿](articles/c8f32b161d5559.md) | — |
+| [AIエージェントは「解釈」を手がかりにモデル探索を改善できるのか？](https://zenn.dev/sunyeul89/articles/739889b6638739) | [原稿](articles/739889b6638739.md) | — |
+| [`llm-wiki` の発想を、自分の Obsidian vault に持ち込んでみた](https://zenn.dev/sunyeul89/articles/bf48eb1a12ed81) | [原稿](articles/bf48eb1a12ed81.md) | — |
+| [LangGraphで複数LLMを議論させる実験基盤を作った話](https://zenn.dev/sunyeul89/articles/c3198c122c8e7b) | [原稿](articles/c3198c122c8e7b.md) | — |
+| [【Gemini 3】API単価だけ見てると損する。動画理解コストが1/2になる話](https://zenn.dev/sunyeul89/articles/85cf0c84a0f387) | [原稿](articles/85cf0c84a0f387.md) | — |
+| [「検索」をやめて「組織図」を作ったら、長尺動画RAGが劇的に賢くなった話](https://zenn.dev/sunyeul89/articles/6b8b87ecfd905c) | [原稿](articles/6b8b87ecfd905c.md) | — |
+| [【論文紹介】「なぜその予測なのか説明せよ」とGMに詰められた私が、線形回帰とDeep Learningの狭間で "RBP" に救われた話](https://zenn.dev/sunyeul89/articles/ec3a3dd63a64ce) | [原稿](articles/ec3a3dd63a64ce.md) | — |
+| [【論文解説 & 実装】Deep Researchは"拡散"する — Test-Time Diffusion で作る次世代リサーチエージェント](https://zenn.dev/sunyeul89/articles/eb63e6b45ffde0) | [原稿](articles/eb63e6b45ffde0.md) | — |
+| [DS-STAR を手元環境で再現する: Google ADK で組むマルチエージェント DS パイプライン](https://zenn.dev/sunyeul89/articles/501905a4dbde2f) | [原稿](articles/501905a4dbde2f.md) | — |
+| [ACE-ADK: 論文「Agentic Context Engineering」をGoogle ADKで実装してみた](https://zenn.dev/sunyeul89/articles/32b20ba0e7f71a) | [原稿](articles/32b20ba0e7f71a.md) | — |
+| [【速報】OpenAI DevDay 2025 Opening Keynote レポート](https://zenn.dev/sunyeul89/articles/5069a24cacb64d) | [原稿](articles/5069a24cacb64d.md) | — |
+| [もう「読んで終わり」にしない — AIエージェントで読んだ知識を“資産”に変える実践ガイド](https://zenn.dev/sunyeul89/articles/fb6a9a81ee734b) | [原稿](articles/fb6a9a81ee734b.md) | — |
+| [毎日の判断は CLAUDE.md、深掘り学習は docs/rules/ ― カオスなドキュメントを最小構成で回してみた](https://zenn.dev/sunyeul89/articles/a12e7b31558bdc) | [原稿](articles/a12e7b31558bdc.md) | — |
 
 ## ディレクトリ構成
 
