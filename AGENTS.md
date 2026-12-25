@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Zennの記事と、記事で使うノートブック・画像を管理するリポジトリです。構成とコマンドは[README.md](README.md)にあります。
+Zennの記事・スクラップと、記事で使うノートブック・画像を管理するリポジトリです。構成とコマンドは[README.md](README.md)にあります。
 
 最初に`npm ci`を実行します。`task`がない環境では、`npm run check`、`npm run readme`、`npx zenn`を使ってください。
 
@@ -9,6 +9,12 @@ Zennの記事と、記事で使うノートブック・画像を管理するリ�
 - `main`へ直接コミットやpushをしない。誤字の修正も含め、すべての変更をPRで出す。
 - `published: true`への変更、PRのマージ、記事の削除は、本人が明示して依頼したときだけ行う。
 - 記事の作成・公開・修正・削除、画像やslugの変更、PRの作成をする前に、[docs/zenn-operations.md](docs/zenn-operations.md)を読んで従う。
+
+## スクラップ
+
+- 作成・投稿・修正の前に[スクラップの書き方と投稿手順](scraps/README.md)を読む。原稿は `scraps/<テーマ名>/001.md` から始め、1コメントにつき1ファイルに本文だけを書く。公開リポジトリなので下書きもpushすると公開される。
+- マージだけではZennに反映されない。本人が明示して依頼したときだけ、`main` の原稿を [Zenn Scrap](.github/workflows/scrap.yml) から手動で投稿する。新規公開は `create`、追記は `post`、修正は `update-comment` を使う。
+- 実行後はログとZennの公開ページを確認する。結果が不明なときは、重複を避けるため投稿の有無を確認してから再実行する。
 
 ## スキル
 
