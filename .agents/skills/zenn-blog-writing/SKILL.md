@@ -7,9 +7,13 @@ description: Use when creating, editing, or preparing to publish a Zenn article 
 
 Help the author write and maintain Zenn articles without imposing a structure. The author decides the outline, headings, length, number of figures, and voice. Follow what they ask for or what the draft already does. If they leave the structure open, choose what suits the content; suggest alternatives only when useful.
 
+## Choosing an angle
+
+When the author wants help framing a question, consult [examples from published articles](../../../docs/author-profile.md). For a follow-up, check the [open questions](../../../docs/research-backlog.md) against the original article and any later evidence. A proposed experiment is not a result. When adapting a scrap, distinguish early guesses from the final observations. Skip this step for routine corrections.
+
 ## Files and publishing
 
-Before creating, publishing, renaming, or deleting an article or its images, read [docs/zenn-operations.md](../../../docs/zenn-operations.md). It covers slugs, front matter, images, and the PR workflow, and takes precedence over this skill.
+Before creating, editing, publishing, renaming, or deleting an article or its images, read [docs/zenn-operations.md](../../../docs/zenn-operations.md). It covers slugs, front matter, images, and the PR workflow, and takes precedence over this skill.
 
 - Start new drafts with `published: false`. Do not change existing publication settings unless asked.
 - Write articles in Japanese unless asked otherwise.

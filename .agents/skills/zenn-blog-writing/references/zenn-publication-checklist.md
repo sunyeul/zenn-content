@@ -18,6 +18,7 @@ These checks apply to any article. They do not judge its structure or style.
 
 ## Facts
 
+- The conclusion answers the opening question within the scope of the evidence. For comparisons, check what changed together and whether the baseline supports the claim.
 - Numbers, tables, and quoted output match their source.
 - Claims about papers and products cite a primary source.
 - Nothing is presented as run, measured, or experienced unless it was.
