@@ -4,19 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: 操作（create は新規公開、post は追記、update-comment は修正）
+        description: 操作（delete は全コメントを含むスクラップの完全削除）
         type: choice
         required: true
-        options: [create, post, update-comment]
+        options: [create, post, update-comment, delete]
       file:
-        description: main にある公開用の原稿（例 scraps/llm-speed/001.md）
+        description: main の原稿パス（delete のみ空欄）
         type: string
-        required: true
+        required: false
       title:
-        description: 新規公開するタイトル（create のみ）
+        description: create は新しいタイトル、delete は現在のタイトルを正確に入力
         type: string
       scrap:
-        description: 公開済みスクラップのURLまたはslug（追記・修正時）
+        description: スクラップのURL（追記・修正はslugも可）
         type: string
       comment:
         description: 修正するコメントのslug（update-comment のみ）
@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      - name: Zennに投稿
+      - name: Zenn CLIを実行
         shell: bash
         env:
           ZENN_API_KEY: ${{ secrets.ZENN_API_KEY }}
@@ -50,6 +50,32 @@ jobs:
         run: |
           fail() { echo "::error::$1"; exit 1; }
           [[ -n "$ZENN_API_KEY" ]] || fail 'Repository secret に ZENN_API_KEY を登録してください'
+          if [[ "$OPERATION" == delete ]]; then
+            [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || fail '削除の再実行はできません。対象の状態を確認してください'
+            [[ "$SCRAP" =~ ^https://zenn\.dev/sunyeul89/scraps/[a-z0-9_-]{12,50}$ &&
+               -n "$TITLE" && -z "$FILE" && -z "$COMMENT" ]] ||
+              fail '削除には自分のスクラップの公開URLと現在のタイトルだけを指定してください'
+
+            # 書き込み専用のキーでも、アーカイブ前に公開ページのタイトルを照合する。
+            python3 - <<'PY'
+          import html, http.client, os, re
+          from urllib.parse import urlsplit
+
+          client = http.client.HTTPSConnection("zenn.dev", timeout=15)
+          client.request("GET", urlsplit(os.environ["SCRAP"]).path)
+          page = client.getresponse()
+          title = re.search(r"<title\b[^>]*>([^<]*)</title>", page.read().decode("utf-8"))
+          if page.status != 200 or not title or html.unescape(title[1]) != os.environ["TITLE"]:
+              raise SystemExit("公開URLまたはタイトルが一致しないため、処理を中止しました")
+          PY
+
+            node_modules/.bin/zenn scrap update "$SCRAP" --archived --machine-readable |
+              jq -e --arg slug "${SCRAP##*/}" --arg title "$TITLE" \
+                '.scrap | .slug == $slug and .title == $title and .archived == true' >/dev/null ||
+              fail 'アーカイブ結果を確認できません。削除せずに停止しました。Zennで状態を確認してください'
+            exec node_modules/.bin/zenn scrap delete "$SCRAP" --yes
+          fi
+
           [[ "$FILE" =~ ^scraps/[a-z0-9][a-z0-9_-]*/[0-9]{3,}\.md$ &&
              -f "$FILE" && "$(realpath -- "$FILE")" == "$GITHUB_WORKSPACE/$FILE" ]] ||
             fail 'scraps/テーマ名/001.md の形式で main にある原稿を指定してください'
