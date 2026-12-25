@@ -1,6 +1,6 @@
 # zenn-content
 
-[Zenn（@sunyeul89）](https://zenn.dev/sunyeul89)で公開している記事の原稿と、記事で使うノートブック・画像を管理するリポジトリです。
+[Zenn（@sunyeul89）](https://zenn.dev/sunyeul89)で公開している記事の原稿と、記事で使うサンプルコード・ノートブック・画像を管理するリポジトリです。
 
 ## 記事
 
@@ -20,6 +20,7 @@
 | --- | --- |
 | `articles/` | 記事の原稿（ファイル名がZennのslug） |
 | `books/` | 本の原稿（現在は未作成） |
+| `examples/` | 記事のサンプルコードと再現手順（[Rattleの実装と証明](examples/rattle-ml-library/rattle/)・[Pythonの参照実装と検算](examples/rattle-ml-library/)） |
 | `images/` | 記事で使う画像（記事ごとのサブディレクトリ） |
 | `scripts/` | 記事の検証と、上の記事一覧の更新に使うスクリプト |
 | `notebooks/` | 記事に対応するJupyterノートブック |
