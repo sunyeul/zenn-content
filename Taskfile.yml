@@ -26,6 +26,19 @@ tasks:
     cmds:
       - npx zenn new:book {{if .SLUG}}--slug {{.SLUG}}{{end}} {{if .TITLE}}--title {{shellQuote .TITLE}}{{end}} {{if .PUBLISHED}}--published {{.PUBLISHED}}{{end}} {{if .SUMMARY}}--summary {{shellQuote .SUMMARY}}{{end}} {{if .PRICE}}--price {{.PRICE}}{{end}} {{.CLI_ARGS}}
 
+  new:scrap:
+    desc: "スクラップの次の原稿を作成（task new:scrap NAME=llm-speed）"
+    requires:
+      vars: [NAME]
+    cmds:
+      - npm run --silent new:scrap -- {{shellQuote .NAME}}
+
+  scrap:
+    desc: "Zenn CLIでスクラップを操作（task scrap -- --help）"
+    silent: true
+    cmds:
+      - npm run --silent scrap -- {{.CLI_ARGS}}
+
   check:
     desc: 記事のfront matter・画像・Colabリンクと、READMEの記事一覧を検証
     cmds:

@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "new:scrap": "node scripts/new-scrap.mjs",
+    "scrap": "zenn scrap",
     "check": "node scripts/articles.mjs check",
     "readme": "node scripts/articles.mjs readme"
   },
